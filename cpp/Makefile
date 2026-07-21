@@ -19,4 +19,4 @@ build: configure
 	$(CMAKE) --build $(BUILD_DIR)
 
 clean:
-	rm -rf out build
+	rm -rf out build outputs delivery_demo/build desk_demo/build shoe_sorting_demo/build toy_storage_demo/build

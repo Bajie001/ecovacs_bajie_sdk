@@ -96,11 +96,25 @@ function(robot_sdk_bundle_runtime target_name)
   )
 
   foreach(_runtime_lib IN LISTS CPP_SDK_RUNTIME_LIBS)
-    add_custom_command(TARGET "${target_name}" POST_BUILD
-      COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-        "${_runtime_lib}"
-        "$<TARGET_FILE_DIR:${target_name}>/"
-      VERBATIM
-    )
+    get_filename_component(_runtime_lib_name "${_runtime_lib}" NAME)
+    set(_runtime_lib_output "$<TARGET_FILE_DIR:${target_name}>/${_runtime_lib_name}")
+
+    if(IS_SYMLINK "${_runtime_lib}")
+      file(READ_SYMLINK "${_runtime_lib}" _runtime_lib_link_target)
+      add_custom_command(TARGET "${target_name}" POST_BUILD
+        COMMAND "${CMAKE_COMMAND}" -E remove -f "${_runtime_lib_output}"
+        COMMAND "${CMAKE_COMMAND}" -E create_symlink
+          "${_runtime_lib_link_target}"
+          "${_runtime_lib_output}"
+        VERBATIM
+      )
+    else()
+      add_custom_command(TARGET "${target_name}" POST_BUILD
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+          "${_runtime_lib}"
+          "${_runtime_lib_output}"
+        VERBATIM
+      )
+    endif()
   endforeach()
 endfunction()

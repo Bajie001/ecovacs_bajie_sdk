@@ -1,182 +1,267 @@
-# 八界机器人 SDK 开发文档（C++）
+[简体中文](README.md) | [English](README_EN.md)
 
-- 本文档面向最终使用者，介绍如何获取并安装 `robot_sdk`（C++）、如何快速调用机器人能力，以及如何查看接口与字段说明。
-- 目前为 sdk 的 **1.1.0** 版本。
-- 建议开发者选用 ubuntu 系统 x86_64 的 PC 进行开发及调试，其余环境可自行配置，本文以 ubuntu 系统为例进行讲解。
+# BAJIE Robot SDK Developer Guide (C++)
 
----
+- This document is intended for end users, introducing how to obtain and install ` robot_sdk ` \(C\+\+\), how to quickly call robot capabilities, and how to view interface and field descriptions\. 
 
-## 目录
+- Current SDK version: **1.5.0**.
 
-- 1. 概述
-    - 1.1 SDK 是什么
-    - 1.2 连接地址
-    - 1.3 建图前提
-    - 1.4 SDK 技术栈
-
-- 2. 环境要求
-    - 2.1 系统与工具
-    - 2.2 安装基础构建环境
-    - 2.3 交叉编译工具（ARM）
-    - 2.4 ARM 版 OpenCV 说明
-    - 2.5 SDK 依赖文件
-
-- 3. 获取交付包
-    - 3.1 目录结构
-    - 3.2 各目录用途
-
-- 4. 构建及运行
-    - 4.1 快速构建
-    - 4.2 使用 CMake 直接构建
-    - 4.3 ARM 交叉编译说明
-    - 4.4 运行 demo
-    - 4.5 清理构建产物
-
-- 5. 快速开始
-    - 5.1 连接与基础调用
-    - 5.2 协作式取消（Ctrl+C 响应）
-    - 5.3 关于 CLI
-    - 5.4 常见 API 调用模式
-
-- 6. `robot_sdk::eco_*` 接口一览（全量）
-
-    - 6.1 感知
-        - 6.1.1 `eco_DetectObjects`
-        - 6.1.2 `eco_ImageEmbeddingExtract`
-        - 6.1.3 `eco_FusedSimilarityHybrid`
-        - 6.1.4 `eco_PairwiseMatch`
-        - 6.1.5 `eco_ShoesIntentPlan`
-        - 6.1.6 `eco_DeskIntentPlan`
-        - 6.1.7 `eco_DeskIntentPerception`
-        - 6.1.8 `eco_DeskIntentMatch`
-        - 6.1.9 `eco_DeskIntentPrePerception`
-        - 6.1.10 `eco_DeskIntentJudgeAction`
-        - 6.1.11 `eco_PutWhere`
-
-    - 6.2 建图与导航
-        - 6.2.1 `eco_AutoMapCreate`
-        - 6.2.2 `eco_SemanticMapCreate`
-        - 6.2.3 `eco_SemanticMapManager`
-        - 6.2.4 `eco_ChassisMove`
-        - 6.2.5 `eco_PointNavigation`
-        - 6.2.6 `eco_SemanticNavigation`
-        - 6.2.7 `eco_DockDown`
-        - 6.2.8 `eco_MapRelocation`
-        - 6.2.9 `eco_Recharge`
-
-    - 6.3 图像与位姿
-        - 6.3.1 `eco_ImageQuery`
-        - 6.3.2 `eco_GetPose`
-
-    - 6.4 高层任务
-        - 6.4.1 `eco_FindPerson`
-        - 6.4.2 `eco_Search`
-        - 6.4.3 `eco_RobotPreparePose`
-        - 6.4.4 `eco_RobotEndingPose`
-        - 6.4.5 `eco_LookTo`
-        - 6.4.6 `eco_AccurateGrab`
-        - 6.4.7 `eco_MatchObjViews`
-        - 6.4.8 `eco_PickWithArmReview`
-        - 6.4.9 `eco_AccuratePlace`
-        - 6.4.10 `eco_PlaceWithView`
-        - 6.4.11 `eco_PlaceIn`
-        - 6.4.12 `eco_Speech`
-
-    - 6.5 本体控制
-        - 6.5.1 `eco_RobotHeightCtrl`
-        - 6.5.2 `eco_RobotHeadCtrl`
-        - 6.5.3 `eco_RobotArmCtrl`
-        - 6.5.4 `eco_RobotPoseCtrl`
-
-    - 6.6 任务暂停/恢复/取消
-        - 6.6.1 `eco_StopAll`
-        - 6.6.2 `eco_PauseMission` / `eco_ResumeMission` / `eco_CancelMission`
-
-    - 6.7 机器状态
-        - 6.7.1 `eco_RobotInfo`
-        - 6.7.2 `eco_RefreshRobotInfo`
-        - 6.7.3 `eco_RobotWorkState` \~ `eco_RobotFurniture`
-        - 6.7.4 `eco_RegisterRobotInfoCallback` / `eco_UnregisterRobotInfoCallback`
-
-    - 6.8 C++ 文档额外接口
-        - 6.8.1 `eco_GetDefaultLinkUrl`
-        - 6.8.2 `eco_SetCancellationFlag`
-
-- 7. 学习路径建议
-
-- 8. 故障排查
-    - 8.1 连接失败
-    - 8.2 找不到动态库
-    - 8.3 ARM 构建失败
-    - 8.4 任务无法中断
-    - 8.5 HTTP 返回空指针
+- It is recommended that developers choose a PC with the Ubuntu system x86\_64 for development and debugging, and other environments can be configured by themselves\. This article uses the Ubuntu system as an example for explanation\. 
 
 ---
 
-## 1. 概述
+## Table of Contents
 
-在开始使用 SDK 之前，先了解以下关键概念。
+1. Overview
 
-### 1.1 SDK 是什么
+- 1\.1 What is the SDK?
 
-`robot_sdk` 是八界机器人 C++ 开发套件，提供：
-- **机身控制**：通过 WebSocket 连接机器人，控制移动、机械臂、导航等
-- **感知能力**：通过 HTTP 调用视觉检测、VLM 等 AI 服务
-- **状态查询**：获取机器人电量、位置、告警等实时状态
+- 1\.2 Connection Address
 
-### 1.2 连接地址
+- 1\.3 Mapping Prerequisites
 
-|项目|说明|
+- 1\.4 SDK Technology Stack
+
+2. Environmental Requirements
+
+- 2\.1 Systems and Tools
+
+- 2\.2 Install the basic build environment
+
+- 2\.3 Cross Compilation Tools \(ARM\)
+
+- 2\.4 ARM Version OpenCV Instructions
+
+- 2\.5 SDK Dependency Files
+
+3. Obtain the Delivery Package 
+
+- 3\.1 Directory Structure
+
+- 3\.2 Purpose of Each Directory
+
+4. Build and Run
+
+- 4\.1 Quick Construction
+
+- 4\.2 Directly Build Using CMake
+
+- 4\.3 ARM Cross Compilation Instructions
+
+- 4\.4 Run the Demo
+
+- 4\.5 Clean up build artifacts
+
+5. Quick Start
+
+- 5\.1 Connection and Basic Invocation
+
+- 5\.2 Cooperative Cancellation \(Ctrl\+C Response\)
+
+- 5\.3 About CLI
+
+- 5\.4 Common API Call Patterns
+
+6. `robot_sdk::eco_*` Interface Overview \(Full\)
+
+- 6\.1 Perception
+
+    - 6\.1\.1 `eco_DetectObjects`
+
+    - 6\.1\.2 `eco_ImageEmbeddingExtract`
+
+    - 6\.1\.3 `eco_FusedSimilarityHybrid`
+
+    - 6\.1\.4 `eco_PairwiseMatch`
+
+    - 6\.1\.5 `eco_ShoesIntentPlan`
+
+    - 6\.1\.6 `eco_DeskIntentPlan`
+
+    - 6\.1\.7 `eco_DeskIntentPerception`
+
+    - 6\.1\.8 `eco_DeskIntentMatch`
+
+    - 6\.1\.9 `eco_DeskIntentPrePerception`
+
+    - 6\.1\.10 `eco_DeskIntentJudgeAction`
+
+    - 6\.1\.11 `eco_PutWhere`
+
+- 6\.2 Mapping and Navigation
+
+    - 6\.2\.1 `eco_AutoMapCreate`
+
+    - 6\.2\.2 `eco_SemanticMapCreate`
+
+    - 6\.2\.3 `eco_SemanticMapManager`
+
+    - 6\.2\.4 `eco_ChassisMove`
+
+    - 6\.2\.5 `eco_PointNavigation`
+
+    - 6\.2\.6 `eco_SemanticNavigation`
+
+    - 6\.2\.7 `eco_DockDown`
+
+    - 6\.2\.8 `eco_MapRelocation`
+
+    - 6\.2\.9 `eco_Recharge`
+
+- 6\.3 Image and Pose
+
+    - 6\.3\.1 `eco_ImageQuery`
+
+    - 6\.3\.2 `eco_GetPose`
+
+- 6\.4 High\-level Tasks
+
+    - 6\.4\.1 `eco_FindPerson`
+
+    - 6\.4\.2 `eco_Search`
+
+    - 6\.4\.3 `eco_RobotPreparePose`
+
+    - 6\.4\.4 `eco_RobotEndingPose`
+
+    - 6\.4\.5 `eco_LookTo`
+
+    - 6\.4\.6 `eco_AccurateGrab`
+
+    - 6\.4\.7 `eco_MatchObjViews`
+
+    - 6\.4\.8 `eco_PickWithArmReview`
+
+    - 6\.4\.9 `eco_AccuratePlace`
+
+    - 6\.4\.10 `eco_PlaceWithView`
+
+    - 6\.4\.11 `eco_PlaceIn`
+
+    - 6\.4\.12 `eco_Speech`
+
+- 6\.5 Ontology Control
+
+    - 6\.5\.1 `eco_RobotHeightCtrl`
+
+    - 6\.5\.2 `eco_RobotHeadCtrl`
+
+    - 6\.5\.3 `eco_RobotArmCtrl`
+
+    - 6\.5\.4 `eco_RobotPoseCtrl`
+
+- 6\.6 Task Pause/Resume/Cancel
+
+    - 6\.6\.1 `eco_StopAll`
+
+    - 6\.6\.2 `eco_PauseMission` / `eco_ResumeMission` / `eco_CancelMission`
+
+- 6\.7 Machine Status
+
+    - 6\.7\.1 `eco_RobotInfo`
+
+    - 6\.7\.2 `eco_RefreshRobotInfo`
+
+    - 6\.7\.3 `eco_RobotWorkState` \~ `eco_RobotFurniture`
+
+    - 6\.7\.4 `eco_RegisterRobotInfoCallback` / `eco_UnregisterRobotInfoCallback`
+
+- 6\.8 C\+\+ Documentation Additional Interfaces
+
+    - 6\.8\.1 `eco_GetDefaultLinkUrl`
+
+    - 6\.8\.2 `eco_SetCancellationFlag`
+
+7. Learning Path Recommendations
+
+8. Troubleshooting
+
+- 8\.1 Connection Failed
+
+- 8\.2 Dynamic library not found
+
+- 8\.3 ARM Build Failed
+
+- 8\.4 The task cannot be interrupted
+
+- 8\.5 HTTP returns a null pointer
+
+---
+
+## 1\. Overview
+
+Before you start using the SDK, familiarize yourself with the following key concepts\. 
+
+### 1\.1 What is the SDK?
+
+`robot_sdk` is the Bajie Robot C\+\+ Development Kit, providing:
+
+- **Body Control**: Connect to the robot via WebSocket to control movement, robotic arm, navigation, etc\.
+
+- **Perceptual Ability**: Invoke AI services such as visual inspection and VLM through HTTP calls
+
+- **Status Query**: Obtain real\-time status such as robot battery level, position, and alarms
+
+### 1\.2 Connection Address
+
+|Project|Instructions|
 |---|---|
-|机身控制|WebSocket，默认 `ws://10.10.10.11:9900`|
-|感知 HTTP 服务|从同一主机 IP 按端口拼接（OVD=`30081`, DeskIntent=`8555`, PutWhere=`9527`, ImgMatch=`6002`）|
-|环境变量|使用 **`ECO_ROBOT_HOST`** 设置机器人 IP|
-|默认 IP|`10.10.10.11`（以机器人屏幕底部 `http://10.10.10.11:17890` 显示的 IP 为准）|
+|Airframe Control|WebSocket, default `ws://10.10.10.11:9900`|
+|Perceive HTTP Service|Concatenate by port from the same host IP \(OVD=`30081`, DeskIntent=`8555`, PutWhere=`9527`, ImgMatch=`6002`\) |
+|Environment Variable|Use **`ECO_ROBOT_HOST`** to set the robot IP|
+|Default IP|`10.10.10.11` \(subject to the IP displayed at the bottom of the robot screen `http://10.10.10.11:17890`\) |
 
-**设置示例**：
+**Setting Example**: 
+
 ```Bash
 export ECO_ROBOT_HOST=192.168.1.100
 ```
 
-### 1.3 建图前提
+### 1\.3 Mapping Prerequisites
 
-- **导航、语义区域、家具地图**相关能力通常需要先建图。可通过屏幕按钮、可视化平台或 `eco_AutoMapCreate` API 建图。
-- **VLM 相关能力**需要先在机器人可视化平台配置页面设置 VLM API KEY。
+- **Navigation, semantic area, and furniture map** related capabilities usually require prior mapping\. Mapping can be done via screen buttons, visualization platforms, or `eco_AutoMapCreate` API\.
 
-### 1.4 SDK 技术栈
+- **VLM\-related capabilities ** require setting the VLM API KEY first on the configuration page of the robot visualization platform\. 
 
-|项目|说明|
+### 1\.4 SDK Technology Stack
+
+|Project|Instructions|
 |---|---|
-|命名空间|`robot_sdk`|
-|开发语言|C++17|
-|构建工具|CMake 3.14+|
-|运行时|Linux（推荐 Ubuntu x86_64）|
-|可选依赖|OpenCV 4.x（`shoe_sorting_demo` 图像处理与可视化需要）|
-|内部依赖的系统库|Boost\(system\)、zlib、pthread|
+|Namespace|`robot_sdk`|
+|Development Language|C\+\+17|
+|Build Tools|CMake 3\.14\+|
+|Runtime|Linux \(Ubuntu x86\_64 recommended\)|
+|Optional Dependencies|OpenCV 4\.x \(`shoe_sorting_demo` Image Processing and Visualization Requirements\)|
+|System libraries with internal dependencies|Boost\(system\)、zlib、pthread|
 
 ---
 
-## 2. 环境要求
+## 2\. Environmental Requirements
 
-### 2.1 系统与工具
+### 2\.1 Systems and Tools
 
-- Linux（推荐 Ubuntu x86_64）
-- CMake 3.14 及以上
-- C++17 编译器（g++ 8+）
+- Linux \(Ubuntu x86\_64 recommended\)
+
+- CMake 3\.14 or higher
+
+- C\+\+17 Compiler \(g\+\+ 8\+\)
+
 - `make`
-- OpenCV 4.x（`shoe_sorting_demo` 的图像解码与可视化需要）
-- 已准备好的 `robot_sdk` 头文件与动态库（由交付包 `depend/` 提供）
 
-### 2.2 安装基础构建环境
+- OpenCV 4\.x \(required for image decoding and visualization of `shoe_sorting_demo`\) 
 
-本文以 Ubuntu x86_64 为例。若只在当前 PC 上构建并运行默认的 `x86` 版本，安装下面这些基础工具即可：
+- Prepared `robot_sdk` Header Files and Dynamic Libraries \(provided by the delivery package `depend/`\) 
+
+### 2\.2 Install the basic build environment
+
+This article takes Ubuntu x86\_64 as an example\. If you only want to build and run the default `x86` version on the current PC, installing the following basic tools will suffice: 
 
 ```Bash
 sudo apt update
 sudo apt install -y build-essential cmake make libopencv-dev
 ```
 
-安装完成后可检查版本：
+After installation, you can check the version: 
 
 ```Bash
 cmake --version
@@ -185,27 +270,27 @@ make --version
 pkg-config --modversion opencv4
 ```
 
-### 2.3 交叉编译工具（ARM）
+### 2\.3 Cross Compilation Tools \(ARM\)
 
-如果需要在 x86_64 PC 上构建给机器人运行的 `arm` 版本，即执行 `make build ARCH=arm` 或 CMake 中传入 `-DARCH=arm`，还需要额外安装 aarch64 交叉编译工具链：
+If you need to build the `arm` version for the robot to run on an x86\_64 PC, that is, execute `make build ARCH=arm` or pass `-DARCH=arm` in CMake, you also need to additionally install the aarch64 cross\-compilation toolchain: 
 
 ```Bash
 sudo apt install -y gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
 ```
 
-检查安装：
+Check Installation:
 
 ```Bash
 aarch64-linux-gnu-g++ --version
 ```
 
-> `aarch64-linux-gnu-g++` 不是默认 `x86` 构建的必需项，只有 `ARCH=arm` 交叉编译时才需要。若编译器不在 `PATH` 中，可在构建时通过 `CPP_SDK_ARM_C_COMPILER` 和 `CPP_SDK_ARM_CXX_COMPILER` 手动指定，见 4.3 ARM 交叉编译说明。
+> `aarch64-linux-gnu-g++` is not a requirement for the default `x86` build, and is only needed when `ARCH=arm` cross\-compiling\. If the compiler is not in `PATH`, it can be manually specified during the build via `CPP_SDK_ARM_C_COMPILER` and `CPP_SDK_ARM_CXX_COMPILER`, see 4\.3 ARM Cross\-Compilation Instructions\.
 
-### 2.4 ARM 版 OpenCV 说明
+### 2\.4 ARM Version OpenCV Instructions
 
-交叉编译 `arm` 版本时，OpenCV 也需要使用目标架构的库。上面安装的 `libopencv-dev` 默认是宿主机 x86_64 版本，只能用于 `x86` 构建。如果需要构建 `shoe_sorting_demo` 的 `arm` 版本，请准备 ARM/aarch64 版本的 OpenCV。
+When cross\-compiling the `arm` version, OpenCV also needs to use libraries of the target architecture\. The `libopencv-dev` installed above is the host x86\_64 version by default and can only be used for `x86` builds\. If you need to build the `shoe_sorting_demo` `arm` version, please prepare the ARM/aarch64 version of OpenCV\.
 
-如果使用 Ubuntu 多架构包，建议先模拟安装：
+If you are using Ubuntu multi\-architecture packages, it is recommended to simulate the installation first: 
 
 ```Bash
 sudo dpkg --add-architecture arm64
@@ -214,21 +299,23 @@ apt-get install -s libopencv-dev:arm64
 sudo apt install -y libopencv-dev:arm64
 ```
 
-如果模拟结果显示会卸载现有 `amd64` OpenCV 包，建议改用独立目录安装自行交叉编译好的 OpenCV，构建时通过 `OpenCV_DIR` 指向 ARM 版 OpenCV 的 CMake 配置目录，见 4.3 ARM 交叉编译说明。
+If the simulation results show that the existing ` amd64 ` OpenCV package will be uninstalled, it is recommended to use an independent directory to install the self \- cross \- compiled OpenCV instead\. During the build process, point to the CMake configuration directory of the ARM version of OpenCV via ` OpenCV_DIR `, see 4\.3 ARM Cross \- Compilation Instructions\. 
 
-### 2.5 SDK 依赖文件
+### 2\.5 SDK Dependency Files
 
-仓库默认已包含以下依赖（无需额外获取）：
+The repository already includes the following dependencies by default \(no additional acquisition required\): 
 
 - 头文件：`depend/include/robot_sdk/*.h`
-- x86 动态库：`depend/lib/x86/librobot_sdk.so`（实际指向 `librobot_sdk.so.0.4.2`）
-- arm 动态库：`depend/lib/arm/librobot_sdk.so`（实际指向 `librobot_sdk.so.0.4.2`）
+
+- x86 dynamic library: `depend/lib/x86/librobot_sdk.so` (release artifact `librobot_sdk.so.2.1.0`)
+
+- ARM dynamic library: `depend/lib/arm/librobot_sdk.so` (release artifact `librobot_sdk.so.2.1.0`)
 
 ---
 
-## 3. 获取交付包
+## 3\. Obtain the Delivery Package
 
-### 3.1 目录结构
+### 3\.1 Directory Structure
 
 ```Plaintext
 .
@@ -256,46 +343,47 @@ sudo apt install -y libopencv-dev:arm64
         └── arm/
 ```
 
-### 3.2 各目录用途
+### 3\.2 Purpose of Each Directory
 
-|路径|用途|
+|Path|Usage|
 |---|---|
-|`depend/include/robot_sdk/`|SDK 公开头文件（`robot_sdk.h`、`robot_func.h`、`robot_info.h`、`ovd.h`、`types.h` 等）|
-|`depend/lib/x86/librobot_sdk.so`|x86 动态库（版本 0.4.2）|
-|`depend/lib/arm/librobot_sdk.so`|ARM/aarch64 动态库（版本 0.4.2）|
-|`delivery_demo/`|玩具递送场景 demo|
-|`desk_demo/`|桌面整理场景 demo|
-|`toy_storage_demo/`|玩具收纳场景 demo|
-|`shoe_sorting_demo/`|鞋子整理场景 demo（依赖 OpenCV）|
-|`cmake/`|CMake 导入配置文件|
+|`depend/include/robot_sdk/`|SDK Public Header Files \(`robot_sdk.h`, `robot_func.h`, `robot_info.h`, `ovd.h`, `types.h`, etc\.\)|
+|`depend/lib/x86/librobot_sdk.so`|x86_64 shared library (release 2.1.0)|
+|`depend/lib/arm/librobot_sdk.so`|ARM/aarch64 shared library (release 2.1.0)|
+|`delivery_demo/`|Toy Delivery Scenario Demo |
+|`desk_demo/`|Desktop Organization Scenario Demo|
+|`toy_storage_demo/`|Toy Storage Scene Demo |
+|`shoe_sorting_demo/`|Shoes Sorting Scene Demo \(Depends on OpenCV\) |
+|`cmake/`|CMake Import Configuration File|
 
 ---
 
-## 4. 构建及运行
+## 4\. Build and Run
 
-### 4.1 快速构建
+### 4\.1 Quick Construction
 
-若没有特殊要求，使用 **快速构建** 即可。
+If there are no special requirements, using ** Quick Build ** is sufficient\. 
 
-默认构建 `x86`：
+Default build `x86`: 
 
 ```Bash
 make build
 ```
 
-若想显式指定架构：
+To explicitly specify the architecture:
 
 ```Bash
 make build ARCH=x86
 make build ARCH=arm
 ```
 
-构建产物输出到：
+Build artifacts are output to:
 
-- `build/<arch>`：CMake 构建目录
-- `out/<arch>`：可执行文件输出目录，自动打包运行所需的 `librobot_sdk.so*`
+- `build/<arch>`: CMake build directory
 
-例如：
+- `out/<arch>`: The output directory for executable files, automatically packaging the `librobot_sdk.so* required for running`
+
+For example: 
 
 ```Bash
 out/x86/toy_storage_demo
@@ -305,29 +393,29 @@ out/x86/shoe_sorting_demo
 out/x86/librobot_sdk.so.0
 ```
 
-`out/<arch>/` 整个目录可以作为自包含运行目录直接分发。
+`out/<arch>/` The entire directory can be directly distributed as a self\-contained runtime directory\.
 
-### 4.2 使用 CMake 直接构建
+### 4\.2 Directly Build Using CMake
 
-如果你不想通过 `Makefile` 快速构建，也可以直接调用 CMake：
+If you don't want to quickly build via ` Makefile `, you can also directly call CMake: 
 
-构建 `x86`：
+Build` x86 `: 
 
 ```Bash
 cmake -S . -B build/x86 -DARCH=x86 -DCPP_SDK_OUTPUT_DIR=$PWD/out/x86
 cmake --build build/x86
 ```
 
-构建 `arm`：
+Compile `arm`: 
 
 ```Bash
 cmake -S . -B build/arm -DARCH=arm -DCPP_SDK_OUTPUT_DIR=$PWD/out/arm
 cmake --build build/arm
 ```
 
-### 4.3 ARM 交叉编译说明
+### 4\.3 ARM Cross Compilation Instructions
 
-当 `ARCH=arm` 时，工程会切换到 `aarch64-linux-gnu` 工具链。若编译器不在 `PATH` 中，可手动指定：
+When `ARCH=arm`, the project will switch to the `aarch64-linux-gnu` toolchain\. If the compiler is not in `PATH`, you can manually specify it:
 
 ```Bash
 cmake -S . -B build/arm \
@@ -337,7 +425,7 @@ cmake -S . -B build/arm \
 cmake --build build/arm
 ```
 
-`shoe_sorting_demo` 依赖 OpenCV。交叉编译时请确保 CMake 找到的是 ARM/aarch64 版本的 OpenCV，而不是宿主机 x86_64 版本。若使用自行准备的 ARM OpenCV，可显式指定：
+`shoe_sorting_demo` depends on OpenCV\. When cross\-compiling, please ensure that CMake finds the ARM/aarch64 version of OpenCV, not the host x86\_64 version\. If you use your own prepared ARM OpenCV, you can explicitly specify it:
 
 ```Bash
 cmake -S . -B build/arm \
@@ -347,7 +435,7 @@ cmake -S . -B build/arm \
 cmake --build build/arm
 ```
 
-如果 ARM OpenCV 安装在系统多架构目录中：
+If ARM OpenCV is installed in the system multi\-architecture directory: 
 
 ```Bash
 cmake -S . -B build/arm \
@@ -357,42 +445,42 @@ cmake -S . -B build/arm \
 cmake --build build/arm
 ```
 
-> 目标设备运行 `shoe_sorting_demo` 时也需要能找到 ARM/aarch64 版本的 OpenCV 动态库。可以在目标设备上安装对应 OpenCV 运行库，或随程序一起部署所需的 OpenCV `.so` 文件。
+> When the target device runs `shoe_sorting_demo`, it also needs to be able to find the ARM/aarch64 version of the OpenCV dynamic library\. You can install the corresponding OpenCV runtime library on the target device or deploy the required OpenCV `.so` files along with the program\. 
 
-### 4.4 运行 demo
+### 4\.4 Run the Demo
 
-设置机器人地址（通过环境变量统一设置）：
+Set the robot address \(uniformly set via environment variables\):
 
 ```Bash
 export ECO_ROBOT_HOST=10.10.10.11
 ```
 
-各 demo 都支持可选的"连接地址"参数；未传参时，会使用 SDK 中获取连接地址的函数 `robot_sdk::eco_GetDefaultLinkUrl()`查看环境变量，未设置时默认为10.10.10.11。
+Each demo supports an optional "connection address" parameter; when no parameter is passed, the function for obtaining the connection address in the SDK will be used `robot_sdk::eco_GetDefaultLinkUrl()` to check the environment variable, which defaults to 10\.10\.10\.11 if not set\.
 
-运行玩具收纳：
+Running Toy Storage:
 
 ```Bash
 ./out/x86/toy_storage_demo
 ./out/x86/toy_storage_demo ws://127.0.0.1:9900
 ```
 
-程序运行中可通过 `Ctrl+C` 中断。
+During program execution, it can be interrupted via `Ctrl+C`\. 
 
-### 4.5 清理构建产物
+### 4\.5 Clean up build artifacts
 
 ```Bash
 make clean
 ```
 
-会删除 `build/` 和 `out/`。
+will delete ` build/ ` and ` out/ `\. 
 
 ---
 
-## 5. 快速开始
+## 5\. Quick Start
 
-### 5.1 连接与基础调用
+### 5\.1 Connection and Basic Invocation
 
-以下是最简可运行示例：连接机器人、执行准备姿态、恢复结束姿态、断开连接。
+The following is the simplest runnable example: connect to the robot, execute the ready pose, restore the end pose, and disconnect\. 
 
 ```C++
 #include <robot_sdk/robot_sdk.h>
@@ -415,9 +503,9 @@ int main() {
 }
 ```
 
-### 5.2 协作式取消（Ctrl+C 响应）
+### 5\.2 Cooperative Cancellation \(Ctrl\+C Response\)
 
-长时间任务需要响应中断时，使用 `eco_SetCancellationFlag` 配合信号处理：
+When a long\-running task needs to respond to an interruption, use `eco_SetCancellationFlag` in conjunction with signal handling:
 
 ```C++
 #include <csignal>
@@ -442,19 +530,21 @@ int main() {
 }
 ```
 
-> 提示：`eco_SetCancellationFlag` 设置后，SDK 内部等待循环会在标志为 `true` 时尽快返回。这不替代机器人端任务取消——如需确保机器人任务停止，应配合 `eco_StopAll()` 或 `eco_CancelMission(task_id)`。
+> Tip: After the `eco_SetCancellationFlag `is set, the SDK internal wait loop will return as soon as possible when the flag is `true `\. This does not replace the robot side task cancellation \- to ensure that the robot task stops, you should cooperate with `eco_StopAll () `or `eco_CancelMission (task_id) `\.
 
-### 5.3 关于 CLI
+### 5\.3 About CLI
 
-**C++ SDK 当前不提供通用 CLI**（Python `python -m bajie_sdk ...` 的对应功能）。C++ 开发者建议：
+**The C\+\+ SDK currently does not provide a generic CLI ** \(the equivalent functionality of `python -m bajie_sdk...` in Python\)\. Recommendations for C\+\+ developers: 
 
-- 直接运行交付 demo（见 4.4 运行 demo）
-- 在 demo 或业务代码基础上，用 `main(int argc, char** argv)` 自行封装命令行入口
-- 如需快速查询接口字段，可参考 Python SDK 的 CLI 用法（见 Python 开发文档）
+- Directly run the delivered demo \(see 4\.4 Running the Demo\) 
 
-### 5.4 常见 API 调用模式
+- Based on the demo or business code, use `main(int argc, char** argv)` to encapsulate the command\-line entry by yourself
 
-所有 `eco_*` 任务接口（除 HTTP 感知能力外）都要求先建立连接：
+- For quick query of interface fields, you can refer to the CLI usage of the Python SDK \(see Python Development Document\)\. 
+
+### 5\.4 Common API Call Patterns
+
+All `eco_*` task interfaces \(excluding HTTP awareness capabilities\) require establishing a connection first:
 
 ```C++
 auto& client = robot_sdk::Client::GetInstance();
@@ -463,31 +553,35 @@ client.Connect(robot_sdk::eco_GetDefaultLinkUrl());
 client.Disconnect();
 ```
 
-- 不限制超时时间的方法为，将超时参数设置为 `0`。
-- 同步接口直接阻塞等待任务完成；异步接口（`*Async` 后缀）立即返回 `task_id`，通过回调接收结果。
-- 大多数 `robot_func` 的对外接口都支持末尾可选参数 `timeout_ms`，默认值见 `kDefaultTaskCompletionTimeoutMs = 180000`（任务完成超时）和 `kDefaultTaskResponseTimeoutMs = 10000`（应答超时）。
+- The method for not limiting the timeout is to set the timeout parameter to `0`\. 
+
+- The synchronous interface directly blocks and waits for the task to complete; the asynchronous interface \(`*Async` suffix\) immediately returns `task_id` and receives the result via callback\. 
+
+- Most` robot_func ` external interfaces support the optional trailing parameter ` timeout_ms `, with default values specified in ` kDefaultTaskCompletionTimeoutMs = 180000 ` \(task completion timeout\) and ` kDefaultTaskResponseTimeoutMs = 10000 ` \(response timeout\)\. 
 
 ---
 
-## 6. `robot_sdk::eco_*` 接口一览（全量）
+## 6\. `robot_sdk::eco_*` Interface Overview \(Full\)
 
-本节按功能模块组织 SDK 所有公开接口。各模块的接口说明包括：完整签名、字段说明、返回值说明。
+This section organizes all public interfaces of the SDK by functional module\. The interface descriptions for each module include: full signature, field description, and return value description\. 
 
-> **使用提示**：
-- 除 HTTP 能力（§6.1）外，大多数 `eco_*` 任务接口都要求先建立连接：`robot_sdk::Client::GetInstance().Connect(...)`。
-- HTTP 感知接口（§6.1）不依赖 `Client::Connect`，默认访问 `ECO_ROBOT_HOST` 指定 IP 上的对应端口；所有 HTTP 接口都提供默认服务地址版本和带 `base_url` 的重载。
+> **Usage Instructions**: 
 
-### 6.1 感知
+- Except for HTTP capabilities \(§6\.1\), most `eco_*` task interfaces require establishing a connection first: `robot_sdk::Client::GetInstance().Connect(...) `\. 
 
-以下 HTTP 感知能力不依赖 `Client::Connect(...)`。默认访问 `ECO_ROBOT_HOST` 指定 IP 上的对应端口；`base_url` 用于显式指定 HTTP 服务基地址，`timeout_ms` 默认 `10000`。
+- The HTTP\-aware interface \(§6\.1\) does not depend on ` Client::Connect `, and by default accesses the corresponding port on the IP specified by ` ECO_ROBOT_HOST ` ; all HTTP interfaces provide both a default service address version and an overload with ` base_url `\. 
+
+### 6\.1 Perception
+
+The following HTTP awareness capabilities do not depend on ` Client::Connect(...) `\. By default, it accesses the corresponding port on the IP specified by ` ECO_ROBOT_HOST ` ; ` base_url ` is used to explicitly specify the base address of the HTTP service, ` timeout_ms ` defaults to ` 10000 `\. 
 
 ```Bash
 export ECO_ROBOT_HOST=192.168.1.100
 ```
 
-#### 6.1.1 `eco_DetectObjects`
+#### 6\.1\.1 `eco_DetectObjects`
 
-**签名**（`ovd.h`）：
+**Signature**\(`ovd.h`\):
 
 ```C++
 std::unique_ptr<DetectObjectsResponse> eco_DetectObjects(
@@ -510,37 +604,37 @@ bool eco_DetectObjectsSimple(
     int timeout_ms = kDefaultHttpRequestTimeoutMs);
 ```
 
-**概述**：
+**Overview **: 
 
-开放词汇检测（OVD / SHOE），默认访问 `/ovd`，也可通过 `req.entry` 切换到 `/shoe`。
+Open Vocabulary Detection \(OVD / SHOE\), default access `/ovd`, can also be switched to `req.entry` to `/shoe`\.
 
-**字段**（请求 / 入参）：
+**Field** \(Request / Input Parameter\): 
 
-|名称|说明|
+|Name|Instructions|
 |---|---|
-|`req`|`DetectObjectsRequest`，字段见下表。|
-|`items`|仅 Simple 版本使用，成功时输出检测结果。|
-|`error_msg`|仅 Simple 版本使用，失败时输出错误描述。|
-|`timeout_ms`|HTTP 超时毫秒。|
+|`req`|`DetectObjectsRequest`, fields are shown in the table below\.|
+|`items`|Only used in the Simple version, outputs the detection results upon success\. |
+|`error_msg`|Only used in the Simple version, outputs error description when it fails\.|
+|`timeout_ms`|HTTP timeout in milliseconds\.|
 
-**「****`req`****」子字段**：
+**The ****` req `**** subfield **: 
 
-|字段|说明|
+|Field|Instructions|
 |---|---|
-|`rgb_image`|base64图片，可直接由`eco_ImageQuery`获取。|
-|`labels`|待检测目标标签列表。|
-|`position_region`|位置区域。|
-|`payload`|承载物。|
-|`ovd_property.color/shape/person`|颜色、形状、人物等属性约束。|
-|`ovd_obj_thresh`|OVD 目标阈值，默认 `0.35`。|
-|`box_obj_thresh`|框目标阈值，默认 `0.35`。|
-|`entry`|服务端点，`OvdEndpoint::OVD` 对应 `/ovd`，`OvdEndpoint::SHOE` 对应 `/shoe`。|
+|`rgb_image`|Base64 images can be directly obtained by`eco_ImageQuery`\.|
+|`labels`|List of target labels to be detected\.|
+|`position_region`|Location area\. |
+|`payload`|Carrier\.|
+|`ovd_property.color/shape/person`|Attribute constraints such as color, shape, and character\. |
+|`ovd_obj_thresh`|OVD target threshold, default `0.35`\. |
+|`box_obj_thresh`|Box target threshold, default `0.35`\. |
+|`entry`|Service endpoints,`OvdEndpoint::OVD` corresponds to `/ovd`,`OvdEndpoint::SHOE` corresponds to `/shoe`\.|
 
-**返回值**：
+**Return Value **: 
 
-完整版本返回 `std::unique_ptr<DetectObjectsResponse>`：网络或解析失败时可能为 `nullptr`；非空时通过 `code` / `msg` 判断业务结果，成功时读取 `items` 和 `items_unknown`。Simple 版本返回 `bool`，`true` 表示成功。单个 `ObjectDetection` 包含 `index`、`uuid`、`name`、`bbox`（`[x1,y1,x2,y2]`）和 `ovd_property`。
+The full version returns `std::unique_ptr<DetectObjectsResponse>`, which may be `nullptr` when network or parsing fails; when non\-null, judge the business result via `code` / `msg`, and read `items` and `items_unknown` when successful\. The Simple version returns `bool`, where `true` indicates success\.单个 `ObjectDetection` 包含 `index`、`uuid`、`name`、`bbox`（`[x1,y1,x2,y2]`）和 `ovd_property`。
 
-**C++ 示例**：
+**C\+\+ Example**: 
 
 ```C++
 #include <cstdlib>
@@ -574,9 +668,9 @@ int main() {
 }
 ```
 
-#### 6.1.2 `eco_ImageEmbeddingExtract`
+#### 6\.1\.2 `eco_ImageEmbeddingExtract`
 
-**签名**（`img_match.h`）：
+**Signature**\(`img_match.h`\):
 
 ```C++
 std::unique_ptr<ImageEmbeddingResponse> eco_ImageEmbeddingExtract(
@@ -599,24 +693,24 @@ bool eco_ImageEmbeddingExtractSimple(
     int timeout_ms = kDefaultHttpRequestTimeoutMs);
 ```
 
-**概述**：
+**Overview**: 
 
-图像特征提取。
+Image feature extraction\. 
 
-**字段**（请求 / 入参）：
+**Field** \(Request / Input Parameter\): 
 
-|名称|说明|
+|Name|Instructions|
 |---|---|
-|`req.image_list`|图像 base64 列表。|
-|`embeddings`|仅 Simple 版本使用，成功时输出向量列表。|
-|`error_msg`|仅 Simple 版本使用，失败时输出错误描述。|
-|`timeout_ms`|HTTP 超时毫秒。|
+|`req.image_list`|Image base64 list\.|
+|`embeddings`|Only used in the Simple version, outputs a list of vectors upon success\. |
+|`error_msg`|Only used in the Simple version, outputs error description when it fails\. |
+|`timeout_ms`|HTTP timeout in milliseconds\.|
 
-**返回值**：
+**Return Value **: 
 
-完整版本返回 `std::unique_ptr<ImageEmbeddingResponse>`；Simple 版本返回 `bool`，`true` 表示成功。
+The full version returns ` std::unique_ptr<ImageEmbeddingResponse> `; the Simple version returns ` bool `, ` true ` indicating success\. 
 
-**C++ 示例**：
+**C\+\+ Example**: 
 
 ```C++
 #include <cstdlib>
@@ -649,9 +743,9 @@ int main() {
 }
 ```
 
-#### 6.1.3 `eco_FusedSimilarityHybrid`
+#### 6\.1\.3 `eco_FusedSimilarityHybrid`
 
-**签名**（`img_match.h`）：
+**Signature**\(`img_match.h`\):
 
 ```C++
 std::unique_ptr<FusedSimilarityResponse> eco_FusedSimilarityHybrid(
@@ -674,27 +768,27 @@ bool eco_FusedSimilarityHybridSimple(
     int timeout_ms = kDefaultHttpRequestTimeoutMs);
 ```
 
-**概述**：
+**Overview**: 
 
-融合相似度计算。
+Fusion similarity calculation\. 
 
-**字段**（请求 / 入参）：
+**Field** \(Request / Input Parameter\): 
 
-|名称|说明|
+|Name|Instructions|
 |---|---|
-|`req.image_a`|可选图像输入 A。|
-|`req.embedding_a`|可选向量输入 A。|
-|`req.image_b`|可选图像输入 B。|
-|`req.embedding_b`|可选向量输入 B。|
-|`similarity`|仅 Simple 版本使用，成功时输出相似度。|
-|`error_msg`|仅 Simple 版本使用，失败时输出错误描述。|
-|`timeout_ms`|HTTP 超时毫秒。|
+|`req.image_a`|Optional image input A\.|
+|`req.embedding_a`|Optional vector input A\.|
+|`req.image_b`|Optional image input B\.|
+|`req.embedding_b`|Optional vector input B\. |
+|`similarity`|Only used in the Simple version, outputs similarity when successful\. |
+|`error_msg`|Only used in the Simple version, outputs error description when it fails\. |
+|`timeout_ms`|HTTP timeout in milliseconds\.|
 
-**返回值**：
+**Return Value **: 
 
-完整版本返回 `std::unique_ptr<FusedSimilarityResponse>`；Simple 版本返回 `bool`，`true` 表示成功。
+The full version returns `std::unique_ptr<FusedSimilarityResponse>`; the Simple version returns `bool`, `true` indicating success\. 
 
-**C++ 示例**：
+**C\+\+ Example**: 
 
 ```C++
 #include <cstdlib>
@@ -732,9 +826,9 @@ int main() {
 }
 ```
 
-#### 6.1.4 `eco_PairwiseMatch`
+#### 6\.1\.4 `eco_PairwiseMatch`
 
-**签名**（`img_match.h`）：
+**Signature**\(`img_match.h`\):
 
 ```C++
 std::unique_ptr<PairwiseResponse> eco_PairwiseMatch(
@@ -757,25 +851,25 @@ bool eco_PairwiseMatchSimple(
     int timeout_ms = kDefaultHttpRequestTimeoutMs);
 ```
 
-**概述**：
+**Overview**: 
 
-配对匹配。
+Pair matching\.
 
-**字段**（请求 / 入参）：
+**Field** \(Request / Input Parameter\): 
 
-|名称|说明|
+|Name|Instructions|
 |---|---|
-|`req.user_id`|可选用户标识。|
-|`req.images`|图像与检测框集合。|
-|`items`|仅 Simple 版本使用，成功时输出匹配结果。|
-|`error_msg`|仅 Simple 版本使用，失败时输出错误描述。|
-|`timeout_ms`|HTTP 超时毫秒。|
+|`req.user_id`|Optional user identifier\.|
+|`req.images`|Collection of images and detection boxes\.|
+|`items`|Only used in the Simple version, outputs the matching result when successful\. |
+|`error_msg`|Only used in the Simple version, outputs error description when it fails\. |
+|`timeout_ms`|HTTP timeout in milliseconds\.|
 
-**返回值**：
+**Return Value **: 
 
-完整版本返回 `std::unique_ptr<PairwiseResponse>`；Simple 版本返回 `bool`，`true` 表示成功。
+The full version returns `std::unique_ptr<PairwiseResponse>`; the Simple version returns `bool`, `true` indicating success\. 
 
-**C++ 示例**：
+**C\+\+ Example**: 
 
 ```C++
 #include <cstdlib>
@@ -832,9 +926,9 @@ int main() {
 }
 ```
 
-#### 6.1.5 `eco_ShoesIntentPlan`
+#### 6\.1\.5 `eco_ShoesIntentPlan`
 
-**签名**（`shoes_intent.h`）：
+**Signature** \(`shoes_intent.h`\) : 
 
 ```C++
 std::unique_ptr<ShoesIntentPlanResponse> eco_ShoesIntentPlan(
@@ -863,37 +957,37 @@ bool eco_ShoesIntentPlanSimple(
     int timeout_ms = kDefaultHttpRequestTimeoutMs);
 ```
 
-**概述**：
+**Overview**: 
 
-鞋子意图规划。`move_all=true` 时调用 `/v038/test/shoes_intent/plan` 生成全量整理方案；`move_all=false` 时调用 `/v038/test/shoes_intent/check` 检查鞋子是否需要调整。
+Shoes Intent Planning\. ` When move_all=true `, call `/v038/test/shoes_intent/plan ` to generate a full\-scale reorganization plan; ` When move_all=false `, call `/v038/test/shoes_intent/check ` to check if shoes need adjustment\. 
 
-**字段**（请求 / 入参）：
+**Field** \(Request / Input Parameter\): 
 
-|名称|说明|
+|Name|Instructions|
 |---|---|
-|`req`|`ShoesIntentPlanRequest`，字段见下表。|
-|`move_all`|`true` 表示生成全量整理方案；`false` 表示检查模式。|
-|`steps`|仅 Simple 版本使用，成功时输出步骤序列。|
-|`final_bboxes`|仅 Simple 版本使用，成功时输出最终布局。|
-|`error_msg`|仅 Simple 版本使用，失败时输出错误描述。|
-|`timeout_ms`|HTTP 超时毫秒。|
+|`req`|`ShoesIntentPlanRequest `, fields are shown in the table below\. |
+|`move_all`|`true` indicates generating a full consolidation plan;`false` indicates check mode\.|
+|`steps`|Only used in the Simple version, outputs the step sequence upon success\. |
+|`final_bboxes`|Only used in the Simple version, outputs the final layout upon success\. |
+|`error_msg`|Only used in the Simple version, outputs error description when it fails\.|
+|`timeout_ms`|HTTP timeout in milliseconds\.|
 
-**「****`req`****」子字段**：
+**The ****` req `**** subfield **: 
 
-|字段|说明|
+|Field|Instructions|
 |---|---|
-|`shoes`|鞋子列表，每项包含 `bbox`、`pair_id` 和 `is_tilted`。|
-|`shoes[].bbox`|单只鞋检测框，格式 `[xmin, ymin, xmax, ymax]`。|
-|`shoes[].pair_id`|成双 ID；未配对可为 `0`。|
-|`shoes[].is_tilted`|鞋子是否摆歪，仅 `move_all=false` 检查模式使用。|
-|`place_line`|墙线点列，每点为 `[x, y]`。|
-|`place_plane`|临时摆放区点列。|
+|`shoes`|The shoe list, each item contains `bbox`, `pair_id`, and `is_tilted`\. |
+|`shoes[].bbox`|Single shoe detection box, format `[xmin, ymin, xmax, ymax]`\. |
+|`shoes[].pair_id`|Pairing ID; if unpaired, it can be `0`\. |
+|`shoes[].is_tilted`|Whether the shoes are misaligned is only used in the `move_all=false` inspection mode\.|
+|`place_line`|Wall line point sequence, each point is `[x, y]`\. |
+|`place_plane`|Point sequence of the temporary placement area\.|
 
-**返回值**：
+**Return Value **: 
 
-完整版本返回 `std::unique_ptr<ShoesIntentPlanResponse>`：非空时通过 `code` / `msg` 判断业务结果，成功时读取 `steps` 和 `final_bboxes`。Simple 版本返回 `bool`，`true` 表示成功。
+The full version returns `std::unique_ptr<ShoesIntentPlanResponse>`: When non\-null, judge the business result via `code` / `msg`, and read `steps` and `final_bboxes` when successful\. The Simple version returns `bool`, `true` indicating success\. 
 
-**C++ 示例**：
+**C\+\+ Example**: 
 
 ```C++
 #include <cstdlib>
@@ -945,9 +1039,9 @@ int main() {
 }
 ```
 
-#### 6.1.6 `eco_DeskIntentPlan`
+#### 6\.1\.6 `eco_DeskIntentPlan`
 
-**签名**（`desk_intent.h`）：
+**Signature**\(`desk_intent.h`\):
 
 ```C++
 std::unique_ptr<DeskIntentPlanResponse> eco_DeskIntentPlan(
@@ -970,28 +1064,28 @@ bool eco_DeskIntentPlanSimple(
     int timeout_ms = kDefaultHttpRequestTimeoutMs);
 ```
 
-**概述**：
+**Overview**: 
 
-桌面物品摆放意图规划，返回带语义说明的逐步 `from_bbox` / `to_bbox`。`judge_input` 与 `memory_input` 为可选输入，分别用于桌面整理评估结果和用户历史偏好等记忆信息。
+Desktop item placement intention planning, return step\-by\-step `from_bbox `/ `to_bbox `with semantic explanation\. `judge_input `and `memory_input `are optional inputs, respectively, used for desktop organizing evaluation results and user historical preferences and other memory information\.
 
-**字段**（请求 / 入参）：
+**Field** \(Request / Input Parameter\): 
 
-|名称|说明|
+|Name|Instructions|
 |---|---|
-|`req.image`|base64图像。|
-|`req.user_input`|用户自然语言整理意图。|
-|`req.perception`|桌面感知结果列表，每项包含 `name` 和 `bbox`。|
-|`req.judge_input`|可选评估输入，例如"桌面中间区域需要留空"。|
-|`req.memory_input`|可选记忆输入，例如"用户偏好将玩偶集中放在左侧"。|
-|`steps`|仅 Simple 版本使用，成功时输出步骤序列。|
-|`error_msg`|仅 Simple 版本使用，失败时输出错误描述。|
-|`timeout_ms`|HTTP 超时毫秒。|
+|`req.image`|Base64 image\.|
+|`req.user_input`|User natural language collates intent\.|
+|`req.perception`|Desktop perception result list, each item contains `name` and `bbox`\.|
+|`req.judge_input`|Optional evaluation input, e\.g\., "The middle area of the desktop needs to be left blank"\.|
+|`req.memory_input`|Optional memory input, e\.g\., "User preference is to place dolls concentrated on the left side"\.|
+|`steps`|Only used in the Simple version, outputs the step sequence upon success\. |
+|`error_msg`|Only used in the Simple version, outputs error description when it fails\.|
+|`timeout_ms`|HTTP timeout in milliseconds\.|
 
-**返回值**：
+**Return Value **: 
 
-完整版本返回 `std::unique_ptr<DeskIntentPlanResponse>`：非空时通过 `code` / `msg` 判断业务结果，成功时读取 `user_input`、`plan` 和 `steps`。Simple 版本返回 `bool`，`true` 表示成功。
+The full version returns `std::unique_ptr<DeskIntentPlanResponse>`: When non\-null, judge the business result via `code` / `msg`, and read `user_input`, `plan` and `steps` when successful\. The Simple version returns `bool`, `true` indicating success\. 
 
-**C++ 示例**：
+**C\+\+ Example**: 
 
 ```C++
 #include <cstdlib>
@@ -1034,9 +1128,9 @@ int main() {
 }
 ```
 
-#### 6.1.7 `eco_DeskIntentPerception`
+#### 6\.1\.7 `eco_DeskIntentPerception`
 
-**签名**（`desk_intent.h`）：
+**Signature**\(`desk_intent.h`\):
 
 ```C++
 std::unique_ptr<DeskIntentPerceptionResponse> eco_DeskIntentPerception(
@@ -1059,24 +1153,24 @@ bool eco_DeskIntentPerceptionSimple(
     int timeout_ms = kDefaultHttpRequestTimeoutMs);
 ```
 
-**概述**：
+**Overview**: 
 
-桌面感知，返回桌面及物品名称与像素框。
+Desktop perception, returning the names and pixel boxes of the desktop and items\. 
 
-**字段**（请求 / 入参）：
+**Field** \(Request / Input Parameter\): 
 
-|名称|说明|
+|Name|Instructions|
 |---|---|
-|`req.image`|base64图片。|
-|`objects`|仅 Simple 版本使用，成功时输出物品列表，每项包含 `name` 和 `bbox`。|
-|`error_msg`|仅 Simple 版本使用，失败时输出错误描述。|
-|`timeout_ms`|HTTP 超时毫秒。|
+|`req.image`|Base64 image\.|
+|`objects`|Only used in the Simple version, outputs a list of items upon success, with each item containing `name` and `bbox`\.|
+|`error_msg`|Only used in the Simple version, outputs error description when it fails\. |
+|`timeout_ms`|HTTP timeout in milliseconds\.|
 
-**返回值**：
+**Return Value **: 
 
-完整版本返回 `std::unique_ptr<DeskIntentPerceptionResponse>`：非空时通过 `code` / `msg` 判断业务结果，成功时读取 `objects`。Simple 版本返回 `bool`，`true` 表示成功。
+The full version returns `std::unique_ptr<DeskIntentPerceptionResponse>`: When non\-null, judge the business result via `code` / `msg`, and read `objects` when successful\. The Simple version returns `bool`, `true` indicating success\. 
 
-**C++ 示例**：
+**C\+\+ Example**: 
 
 ```C++
 #include <cstdlib>
@@ -1109,9 +1203,9 @@ int main() {
 }
 ```
 
-#### 6.1.8 `eco_DeskIntentMatch`
+#### 6\.1\.8 `eco_DeskIntentMatch`
 
-**签名**（`desk_intent.h`）：
+**Signature**\(`desk_intent.h`\):
 
 ```C++
 std::unique_ptr<DeskIntentMatchResponse> eco_DeskIntentMatch(
@@ -1134,26 +1228,26 @@ bool eco_DeskIntentMatchSimple(
     int timeout_ms = kDefaultHttpRequestTimeoutMs);
 ```
 
-**概述**：
+**Overview**: 
 
-将头部相机图中的 bbox 映射到手部相机图像中的 bbox。
+Map the bbox in the head camera image to the bbox in the hand camera image\. 
 
-**字段**（请求 / 入参）：
+**Field** \(Request / Input Parameter\): 
 
-|名称|说明|
+|Name|Instructions|
 |---|---|
-|`req.arm_image`|手部相机图像 base64。|
-|`req.base_image`|头部相机图像 base64。|
-|`req.bbox`|头部相机图中待匹配框 `[x1, y1, x2, y2]`。|
-|`out_bbox`|仅 Simple 版本使用，成功时输出手部相机图中的 4 元 bbox。|
-|`error_msg`|仅 Simple 版本使用，失败时输出错误描述。|
-|`timeout_ms`|HTTP 超时毫秒。|
+|`req.arm_image`|Base64 of hand camera image\.|
+|`req.base_image`|Base64 of the head camera image\.|
+|`req.bbox`|The box to be matched in the head camera image `[x1, y1, x2, y2]`\. |
+|`out_bbox`|Only used in the Simple version, outputs a 4\-element bbox in the hand camera image upon success\.|
+|`error_msg`|Only used in the Simple version, outputs error description when it fails\. |
+|`timeout_ms`|HTTP timeout in milliseconds\.|
 
-**返回值**：
+**Return Value **: 
 
-完整版本返回 `std::unique_ptr<DeskIntentMatchResponse>`：非空时通过 `code` / `msg` 判断业务结果，成功时读取 `bbox`。Simple 版本返回 `bool`，`true` 表示成功。
+The full version returns `std::unique_ptr<DeskIntentMatchResponse>`: When non\-null, the business result is determined by `code` / `msg`, and `bbox` is read upon success\. The Simple version returns `bool`, `true` indicating success\. 
 
-**C++ 示例**：
+**C\+\+ Example**: 
 
 ```C++
 #include <cstdlib>
@@ -1191,9 +1285,9 @@ int main() {
 }
 ```
 
-#### 6.1.9 `eco_DeskIntentPrePerception`
+#### 6\.1\.9 `eco_DeskIntentPrePerception`
 
-**签名**（`desk_intent.h`）：
+**Signature**\(`desk_intent.h`\):
 
 ```C++
 std::unique_ptr<DeskIntentPrePerceptionResponse> eco_DeskIntentPrePerception(
@@ -1216,24 +1310,24 @@ bool eco_DeskIntentPrePerceptionSimple(
     int timeout_ms = kDefaultHttpRequestTimeoutMs);
 ```
 
-**概述**：
+**Overview**: 
 
-桌面预感知，根据多张不同头部角度的图片推荐桌面视野最大的头部摄像机角度。
+Desktop pre\-perception, recommending the head camera angle with the largest desktop field of view based on multiple images with different head angles\.
 
-**字段**（请求 / 入参）：
+**Field** \(Request / Input Parameter\): 
 
-|名称|说明|
+|Name|Instructions|
 |---|---|
-|`req.images`|输入图片列表，每项包含 `image_base64` 和拍摄角度 `angle`。|
-|`angle`|仅 Simple 版本使用，成功时输出推荐角度。|
-|`error_msg`|仅 Simple 版本使用，失败时输出错误描述。|
-|`timeout_ms`|HTTP 超时毫秒。|
+|`req.images`|Input a list of images, each item containing `image_base64` and shooting angle `angle`\. |
+|`angle`|Only used in the Simple version, outputs the recommended angle upon success\. |
+|`error_msg`|Only used in the Simple version, outputs error description when it fails\. |
+|`timeout_ms`|HTTP timeout in milliseconds\.|
 
-**返回值**：
+**Return Value **: 
 
-完整版本返回 `std::unique_ptr<DeskIntentPrePerceptionResponse>`：非空时通过 `code` / `msg` 判断业务结果，成功时读取 `angle`。Simple 版本返回 `bool`，`true` 表示成功。
+The full version returns `std::unique_ptr<DeskIntentPrePerceptionResponse>`: When non\-null, judge the business result through `code` / `msg`, and read `angle` when successful\. The Simple version returns `bool`, `true` indicates success\. 
 
-**C++ 示例**：
+**C\+\+ Example**: 
 
 ```C++
 #include <cstdlib>
@@ -1280,9 +1374,9 @@ int main() {
 }
 ```
 
-#### 6.1.10 `eco_DeskIntentJudgeAction`
+#### 6\.1\.10 `eco_DeskIntentJudgeAction`
 
-**签名**（`desk_intent.h`）：
+**Signature**\(`desk_intent.h`\):
 
 ```C++
 std::unique_ptr<DeskIntentJudgeActionResponse> eco_DeskIntentJudgeAction(
@@ -1309,33 +1403,33 @@ bool eco_DeskIntentJudgeActionSimple(
     int timeout_ms = kDefaultHttpRequestTimeoutMs);
 ```
 
-**概述**：
+**Overview**: 
 
-桌面整理结果判定，对应 Python `eco_vlm_judge`：输入整理后的桌面图片与用户原始需求，判断是否符合整理目标。
+Desktop organization result judgment, corresponding to Python`eco_vlm_judge`: Input the organized desktop image and the user's original requirements, and determine whether they meet the organization goal\.
 
-**字段**（请求 / 入参）：
+**Field** \(Request / Input Parameter\): 
 
-|名称|说明|
+|Name|Instructions|
 |---|---|
-|`req`|`DeskIntentJudgeActionRequest`，字段见下表。|
-|`is_tidy`|仅 Simple 版本使用，成功时输出是否符合整理需求。|
-|`reason`|仅 Simple 版本使用，成功时输出判定原因。|
-|`score`|仅 Simple 版本使用，成功时输出评分。|
-|`error_msg`|仅 Simple 版本使用，失败时输出错误描述。|
-|`timeout_ms`|HTTP 超时毫秒。|
+|`req`|`DeskIntentJudgeActionRequest`, fields are shown in the table below\.|
+|`is_tidy`|Only used in the Simple version, outputs whether it meets the sorting requirements upon success\. |
+|`reason`|Only used in the Simple version, outputs the judgment reason upon success\. |
+|`score`|Only used in the Simple version, outputs a score upon success\. |
+|`error_msg`|Only used in the Simple version, outputs error description when it fails\. |
+|`timeout_ms`|HTTP timeout in milliseconds\.|
 
-**「****`req`****」子字段**：
+**The ****` req `**** subfield **: 
 
-|字段|说明|
+|Field|Instructions|
 |---|---|
-|`tidy_image`|base64图片 。|
-|`user_input`|用户原始整理需求。|
+|`tidy_image`|base64 image\.|
+|`user_input`|User's original organized requirements\.|
 
-**返回值**：
+**Return Value **: 
 
-完整版本返回 `std::unique_ptr<DeskIntentJudgeActionResponse>`：非空时通过 `code` / `msg` 判断业务结果，成功时读取 `is_tidy`、`reason` 和 `score`。Simple 版本返回 `bool`，`true` 表示成功。
+The full version returns `std::unique_ptr<DeskIntentJudgeActionResponse>`: When non\-null, the business result is judged via `code` / `msg`, and when successful, `is_tidy`, `reason`, and `score` are read\. The Simple version returns `bool`, `true` indicating success\. 
 
-**C++ 示例**：
+**C\+\+ Example**: 
 
 ```C++
 #include <cstdlib>
@@ -1370,9 +1464,9 @@ int main() {
 }
 ```
 
-#### 6.1.11 `eco_PutWhere`
+#### 6\.1\.11 `eco_PutWhere`
 
-**签名**（`put_where.h`）：
+**Signature**\(`put_where.h`\):
 
 ```C++
 std::unique_ptr<PutWhereResponse> eco_PutWhere(
@@ -1393,35 +1487,35 @@ bool eco_PutWhereSimple(
     int timeout_ms = kDefaultHttpRequestTimeoutMs);
 ```
 
-**概述**：
+**Overview**: 
 
-放置推荐，返回完整响应结构。
+Placement recommendation, return the complete response structure\. 
 
-**字段**（请求 / 入参）：
+**Field** \(Request / Input Parameter\): 
 
-|名称|说明|
+|Name|Instructions|
 |---|---|
-|`req`|`PutWhereRequest`，字段见下表。|
-|`final_answer`|仅 Simple 版本使用，成功时输出最终推荐文本。|
-|`timeout_ms`|HTTP 超时毫秒。|
+|`req`|`PutWhereRequest`, fields are shown in the table below\.|
+|`final_answer`|Only used in the Simple version, outputs the final recommended text upon success\.|
+|`timeout_ms`|HTTP timeout in milliseconds\.|
 
-**「****`req`****」子字段**：
+**The ****` req `**** subfield **: 
 
-|字段|说明|
+|Field|Instructions|
 |---|---|
-|`carrier`|承载物名称或描述。|
-|`carrier_direct`|承载物方向信息。|
-|`image`|base64图片。|
-|`image_height`|图像高。|
-|`image_width`|图像宽。|
-|`placeholder`|要放置的物品名。|
-|`summary`|摘要信息， 例如"把玩具放到桌子上"。不能为空。|
+|`carrier`|Name or description of the load\. |
+|`carrier_direct`|Carries the orientation information of the load\. |
+|`image`|Base64 image\.|
+|`image_height`|Image height\. |
+|`image_width`|Image width\. |
+|`placeholder`|Name of the item to be placed\.|
+|`summary`|Summary information, such as "Put the toy on the table"\. Cannot be empty\.|
 
-**返回值**：
+**Return Value **: 
 
-完整版本返回 `std::unique_ptr<PutWhereResponse>`：网络或解析失败时可能为 `nullptr`；非空时通过 `code` / `msg` 判断业务结果，成功时读取 `final_answer`。Simple 版本返回 `bool`，`true` 表示成功。
+The full version returns `std::unique_ptr<PutWhereResponse>`, which may be `nullptr` when network or parsing fails; when non\-null, the business result is judged by `code` / `msg`, and `final_answer` is read upon success\. The Simple version returns `bool`, where `true` indicates success\. 
 
-**C++ 示例**：
+**C\+\+ Example**: 
 
 ```C++
 #include <cstdlib>
@@ -1457,13 +1551,13 @@ int main() {
 }
 ```
 
-### 6.2 建图与导航
+### 6\.2 Mapping and Navigation
 
-本节接口需要先 `Client::Connect(...)`。
+This section of the interface requires ` Client::Connect(...) `\. 
 
-#### 6.2.1 `eco_AutoMapCreate`
+#### 6\.2\.1 `eco_AutoMapCreate`
 
-**签名**（`robot_func.h`）：
+**Signature**\(`robot_func.h`\):
 
 ```C++
 ErrorCode eco_AutoMapCreate(int timeout_ms = kDefaultTaskCompletionTimeoutMs);
@@ -1473,23 +1567,23 @@ ErrorCode eco_AutoMapCreateAsync(
     int timeout_ms = kDefaultTaskCompletionTimeoutMs);
 ```
 
-**概述**：
+**Overview**: 
 
-自动建图任务。
+Automatic Mapping Task 
 
-**字段**（请求 / 入参）：
+**Field** \(Request / Input Parameter\): 
 
-|名称|说明|
+|Name|Instructions|
 |---|---|
-|`out_task_id`|仅异步版本使用，输出任务 ID。|
-|`on_done`|仅异步版本使用，任务结束后回调 `ErrorCode`。|
-|`timeout_ms`|超时毫秒，默认 `180000`。|
+|`out_task_id`|Only used in the asynchronous version, outputs the task ID\.|
+|`on_done`|Used only in the asynchronous version, callback after the task ends`ErrorCode`\.|
+|`timeout_ms`|Timeout in milliseconds, default `180000`\. |
 
-**返回值**：
+**Return Value **: 
 
 `ErrorCode`。
 
-**C++ 示例**：
+**C\+\+ Example**: 
 
 ```C++
 #include <cstdlib>
@@ -1509,9 +1603,9 @@ int main() {
 }
 ```
 
-#### 6.2.2 `eco_SemanticMapCreate`
+#### 6\.2\.2 `eco_SemanticMapCreate`
 
-**签名**（`robot_func.h`）：
+**Signature**\(`robot_func.h`\):
 
 ```C++
 ErrorCode eco_SemanticMapCreate(
@@ -1524,24 +1618,24 @@ ErrorCode eco_SemanticMapCreateAsync(
     int timeout_ms = kDefaultTaskCompletionTimeoutMs);
 ```
 
-**概述**：
+**Overview**: 
 
-语义建图任务。
+Semantic Mapping Task\.
 
-**字段**（请求 / 入参）：
+**Field** \(Request / Input Parameter\): 
 
-|名称|说明|
+|Name|Instructions|
 |---|---|
-|`data.area_info`|语义区域列表，每项包含 `area_id`、`area_name`。|
-|`out_task_id`|仅异步版本使用，输出任务 ID。|
-|`on_done`|仅异步版本使用，任务结束后回调 `ErrorCode`。|
-|`timeout_ms`|超时毫秒。|
+|`data.area_info`|Semantic area list, each item contains `area_id`, `area_name`\. |
+|`out_task_id`|Only used in the asynchronous version, outputs the task ID\. |
+|`on_done`|Used only in the asynchronous version, callback after the task ends`ErrorCode`\.|
+|`timeout_ms`|Timeout milliseconds\.|
 
-**返回值**：
+**Return Value **: 
 
 `ErrorCode`。
 
-**C++ 示例**：
+**C\+\+ Example**: 
 
 ```C++
 #include <cstdlib>
@@ -1564,9 +1658,9 @@ int main() {
 }
 ```
 
-#### 6.2.3 `eco_SemanticMapManager`
+#### 6\.2\.3 `eco_SemanticMapManager`
 
-**签名**（`robot_func.h`）：
+**Signature**\(`robot_func.h`\):
 
 ```C++
 ErrorCode eco_SemanticMapManager(
@@ -1580,26 +1674,26 @@ ErrorCode eco_SemanticMapManagerAsync(
     int timeout_ms = kDefaultTaskCompletionTimeoutMs);
 ```
 
-**概述**：
+**Overview**: 
 
-语义地图对象增删改查。
+Addition, deletion, modification, and query of semantic map objects\.
 
-**字段**（请求 / 入参）：
+**Field** \(Request / Input Parameter\): 
 
-|名称|说明|
+|Name|Instructions|
 |---|---|
-|`data.cmd`|管理命令，`0` 添加，`1` 查询，`2` 修改，`4` 删除。|
-|`data.object_info`|地图对象信息，包含 `id`、`model_level`、`mssid`、`model_name`、`name`、`content`、`direction` 等字段。|
-|`notify_out`|仅同步版本使用，输出 `objects_info`，可传 `nullptr`。|
-|`out_task_id`|仅异步版本使用，输出任务 ID。|
-|`on_done`|仅异步版本使用，回调 `ErrorCode` 和 `SemanticMapManagerNotifyData`。|
-|`timeout_ms`|超时毫秒。|
+|`data.cmd`|Management commands,`0` Add,`1` Query,`2` Modify,`4` Delete\.|
+|`data.object_info`|Map object information, including `id`, `model_level`, `mssid`, `model_name`, `name`, `content`, `direction` and other fields\.|
+|`notify_out`|Only used in the synchronous version, outputs `objects_info`, can pass `nullptr`\.|
+|`out_task_id`|Only used in the asynchronous version, outputs the task ID\. |
+|`on_done`|Used only in the asynchronous version, callback `ErrorCode` and `SemanticMapManagerNotifyData`\.|
+|`timeout_ms`|Timeout milliseconds\.|
 
-**返回值**：
+**Return Value **: 
 
 `ErrorCode`。
 
-**C++ 示例**：
+**C\+\+ Example**: 
 
 ```C++
 #include <cstdlib>
@@ -1632,9 +1726,9 @@ int main() {
 }
 ```
 
-#### 6.2.4 `eco_ChassisMove`
+#### 6\.2\.4 `eco_ChassisMove`
 
-**签名**（`robot_func.h`）：
+**Signature** \( `robot_func.h` \) : 
 
 ```C++
 ErrorCode eco_ChassisMove(
@@ -1647,25 +1741,25 @@ ErrorCode eco_ChassisMoveAsync(
     int timeout_ms = kDefaultTaskCompletionTimeoutMs);
 ```
 
-**概述**：
+**Overview**: 
 
-底盘移动控制。
+Chassis movement control\. 
 
-**字段**（请求 / 入参）：
+**Field** \(Request / Input Parameter\): 
 
-|名称|说明|
+|Name|Instructions|
 |---|---|
-|`data.move_distance`|移动距离，单位米。|
-|`data.move_angle`|旋转角度，单位弧度。|
-|`out_task_id`|仅异步版本使用，输出任务 ID。|
-|`on_done`|仅异步版本使用，任务结束后回调 `ErrorCode`。|
-|`timeout_ms`|超时毫秒。|
+|`data.move_distance`|Moving distance, unit: meter\. |
+|`data.move_angle`|Rotation angle, unit: radian\.|
+|`out_task_id`|Only used in the asynchronous version, outputs the task ID\. |
+|`on_done`|Only used in asynchronous versions, callback to `ErrorCode `after task completion\.|
+|`timeout_ms`|Timeout milliseconds\.|
 
-**返回值**：
+**Return Value **: 
 
 `ErrorCode`。
 
-**C++ 示例**：
+**C\+\+ Example**: 
 
 ```C++
 #include <cstdlib>
@@ -1689,9 +1783,9 @@ int main() {
 }
 ```
 
-#### 6.2.5 `eco_PointNavigation`
+#### 6\.2\.5 `eco_PointNavigation`
 
-**签名**（`robot_func.h`）：
+**Signature** \( `robot_func.h` \) : 
 
 ```C++
 ErrorCode eco_PointNavigation(
@@ -1704,26 +1798,26 @@ ErrorCode eco_PointNavigationAsync(
     int timeout_ms = kDefaultTaskCompletionTimeoutMs);
 ```
 
-**概述**：
+**Overview**: 
 
-定点导航。
+Fixed\-point navigation\.
 
-**字段**（请求 / 入参）：
+**Field** \(Request / Input Parameter\): 
 
-|名称|说明|
+|Name|Instructions|
 |---|---|
-|`nav_data.x`|目标 `x` 坐标，单位米。|
-|`nav_data.y`|目标 `y` 坐标，单位米。|
-|`nav_data.yaw`|目标朝向，单位弧度。|
-|`out_task_id`|仅异步版本使用，输出任务 ID。|
-|`on_done`|仅异步版本使用，任务结束后回调 `ErrorCode`。|
-|`timeout_ms`|超时毫秒。|
+|`nav_data.x`|Target `x` coordinate, unit: meter\.|
+|`nav_data.y`|Target `y` coordinate, unit: meter\.|
+|`nav_data.yaw`|Target orientation, unit: radian\.|
+|`out_task_id`|Only used in the asynchronous version, outputs the task ID\. |
+|`on_done`|Only used in asynchronous versions, callback to `ErrorCode `after task completion\.|
+|`timeout_ms`|Timeout milliseconds\.|
 
-**返回值**：
+**Return Value **: 
 
 `ErrorCode`。
 
-**C++ 示例**：
+**C\+\+ Example**: 
 
 ```C++
 #include <cstdlib>
@@ -1748,9 +1842,9 @@ int main() {
 }
 ```
 
-#### 6.2.6 `eco_SemanticNavigation`
+#### 6\.2\.6 `eco_SemanticNavigation`
 
-**签名**（`robot_func.h`）：
+**Signature** \( `robot_func.h` \) : 
 
 ```C++
 ErrorCode eco_SemanticNavigation(
@@ -1763,25 +1857,25 @@ ErrorCode eco_SemanticNavigationAsync(
     int timeout_ms = kDefaultTaskCompletionTimeoutMs);
 ```
 
-**概述**：
+**Overview**: 
 
-语义导航。
+Semantic Navigation\.
 
-**字段**（请求 / 入参）：
+**Field** \(Request / Input Parameter\): 
 
-|名称|说明|
+|Name|Instructions|
 |---|---|
-|`data.area_id`|语义区域 ID。|
-|`data.area_name`|语义区域名称。|
-|`out_task_id`|仅异步版本使用，输出任务 ID。|
-|`on_done`|仅异步版本使用，任务结束后回调 `ErrorCode`。|
-|`timeout_ms`|超时毫秒。|
+|`data.area_id`|Semantic Region ID\.|
+|`data.area_name`|Semantic region name\.|
+|`out_task_id`|Only used in the asynchronous version, outputs the task ID\.|
+|`on_done`|Only used in the asynchronous version, callback after the task ends `ErrorCode`\. |
+|`timeout_ms`|Timeout milliseconds\.|
 
-**返回值**：
+**Return Value **: 
 
 `ErrorCode`。
 
-**C++ 示例**：
+**C\+\+ Example**: 
 
 ```C++
 #include <cstdlib>
@@ -1804,9 +1898,9 @@ int main() {
 }
 ```
 
-#### 6.2.7 `eco_DockDown`
+#### 6\.2\.7 `eco_DockDown`
 
-**签名**（`robot_func.h`）：
+**Signature**\(`robot_func.h`\):
 
 ```C++
 ErrorCode eco_DockDown(int timeout_ms = kDefaultTaskCompletionTimeoutMs);
@@ -1816,23 +1910,23 @@ ErrorCode eco_DockDownAsync(
     int timeout_ms = kDefaultTaskCompletionTimeoutMs);
 ```
 
-**概述**：
+**Overview**: 
 
-下桩。
+Lower the pile\. 
 
-**字段**（请求 / 入参）：
+**Field** \(Request / Input Parameter\): 
 
-|名称|说明|
+|Name|Instructions|
 |---|---|
-|`out_task_id`|仅异步版本使用，输出任务 ID。|
-|`on_done`|仅异步版本使用，任务结束后回调 `ErrorCode`。|
-|`timeout_ms`|超时毫秒。|
+|`out_task_id`|Only used in the asynchronous version, outputs the task ID\.|
+|`on_done`|Only used in the asynchronous version, callback after the task ends `ErrorCode`\. |
+|`timeout_ms`|Timeout milliseconds\.|
 
-**返回值**：
+**Return Value **: 
 
 `ErrorCode`。
 
-**C++ 示例**：
+**C\+\+ Example**: 
 
 ```C++
 #include <cstdlib>
@@ -1852,9 +1946,9 @@ int main() {
 }
 ```
 
-#### 6.2.8 `eco_MapRelocation`
+#### 6\.2\.8 `eco_MapRelocation`
 
-**签名**（`robot_func.h`）：
+**Signature**\(`robot_func.h`\):
 
 ```C++
 ErrorCode eco_MapRelocation(int timeout_ms = kDefaultTaskCompletionTimeoutMs);
@@ -1864,23 +1958,23 @@ ErrorCode eco_MapRelocationAsync(
     int timeout_ms = kDefaultTaskCompletionTimeoutMs);
 ```
 
-**概述**：
+**Overview**: 
 
-地图重定位。
+Map Relocation\.
 
-**字段**（请求 / 入参）：
+**Field** \(Request / Input Parameter\): 
 
-|名称|说明|
+|Name|Instructions|
 |---|---|
-|`out_task_id`|仅异步版本使用，输出任务 ID。|
-|`on_done`|仅异步版本使用，任务结束后回调 `ErrorCode`。|
-|`timeout_ms`|超时毫秒。|
+|`out_task_id`|Only used in the asynchronous version, outputs the task ID\.|
+|`on_done`|Only used in the asynchronous version, callback after the task ends `ErrorCode`\. |
+|`timeout_ms`|Timeout milliseconds\.|
 
-**返回值**：
+**Return Value **: 
 
 `ErrorCode`。
 
-**C++ 示例**：
+**C\+\+ Example**: 
 
 ```C++
 #include <cstdlib>
@@ -1900,9 +1994,9 @@ int main() {
 }
 ```
 
-#### 6.2.9 `eco_Recharge`
+#### 6\.2\.9 `eco_Recharge`
 
-**签名**（`robot_func.h`）：
+**Signature**\(`robot_func.h`\):
 
 ```C++
 ErrorCode eco_Recharge(int timeout_ms = kDefaultTaskCompletionTimeoutMs);
@@ -1912,23 +2006,23 @@ ErrorCode eco_RechargeAsync(
     int timeout_ms = kDefaultTaskCompletionTimeoutMs);
 ```
 
-**概述**：
+**Overview**: 
 
-回充。
+Return to charge\.
 
-**字段**（请求 / 入参）：
+**Field** \(Request / Input Parameter\): 
 
-|名称|说明|
+|Name|Instructions|
 |---|---|
-|`out_task_id`|仅异步版本使用，输出任务 ID。|
-|`on_done`|仅异步版本使用，任务结束后回调 `ErrorCode`。|
-|`timeout_ms`|超时毫秒。|
+|`out_task_id`|Only used in the asynchronous version, outputs the task ID\. |
+|`on_done`|Used only in the asynchronous version, callback after the task ends`ErrorCode`\.|
+|`timeout_ms`|Timeout milliseconds\.|
 
-**返回值**：
+**Return Value **: 
 
 `ErrorCode`。
 
-**C++ 示例**：
+**C\+\+ Example**: 
 
 ```C++
 #include <cstdlib>
@@ -1948,13 +2042,13 @@ int main() {
 }
 ```
 
-### 6.3 Image and Pose
+### 6\.3 Image and Pose
 
-APIs in this section require `Client::Connect(...)` first.
+APIs in this section require `Client::Connect(...)` first\.
 
-#### 6.3.1 `eco_ImageQuery`
+#### 6\.3\.1 `eco_ImageQuery`
 
-**Signature** (`robot_func.h`):
+**Signature** \(`robot_func.h`\):
 
 ```C++
 ErrorCode eco_ImageQuery(
@@ -1970,23 +2064,23 @@ ErrorCode eco_ImageQueryAsync(
 
 **Overview**:
 
-Image capture.
+Image capture\.
 
-**Fields** (request / input):
+**Fields** \(request / input\):
 
 |Name|Description|
 |---|---|
-|`data.camera_type` / `camera_type`|Camera type: `CameraType::ARM` arm camera, `CameraType::HEAD` head camera.|
-|`result`|Sync version only; outputs `rgb_image`, `depth_image`, `tf_goal`, `camera_info_k`.|
-|`out_task_id`|Async version only; outputs task ID.|
-|`on_done`|Async version only; callback with `ErrorCode` and `ImageQueryNotifyData`.|
-|`timeout_ms`|Timeout in milliseconds.|
+|`data.camera_type` / `camera_type`|Camera type: `CameraType::ARM` arm camera, `CameraType::HEAD` head camera\.|
+|`result`|Sync version only; outputs `rgb_image`, `depth_image`, `tf_goal`, `camera_info_k`\.|
+|`out_task_id`|Async version only; outputs task ID\.|
+|`on_done`|Async version only; callback with `ErrorCode` and `ImageQueryNotifyData`\.|
+|`timeout_ms`|Timeout in milliseconds\.|
 
 **Return value**:
 
-`ErrorCode`.
+`ErrorCode`\.
 
-**C++ example**:
+**C\+\+ example**:
 
 ```C++
 #include <cstdlib>
@@ -2009,9 +2103,9 @@ int main() {
 }
 ```
 
-#### 6.3.2 `eco_GetPose`
+#### 6\.3\.2 `eco_GetPose`
 
-**Signature** (`robot_func.h`):
+**Signature** \(`robot_func.h`\):
 
 ```C++
 ErrorCode eco_GetPose(
@@ -2027,26 +2121,26 @@ ErrorCode eco_GetPoseAsync(
 
 **Overview**:
 
-Pose estimation.
+Pose estimation\.
 
-**Fields** (request / input):
+**Fields** \(request / input\):
 
 |Name|Description|
 |---|---|
-|`data.bbox`|List of 2D bounding boxes.|
-|`data.rgb_image`|RGB image.|
-|`data.depth_image`|Depth image.|
-|`data.tf_map`|Pose information in the map coordinate frame.|
-|`notify_out`|Sync version only; outputs `pose_results`.|
-|`out_task_id`|Async version only; outputs task ID.|
-|`on_done`|Async version only; callback with `ErrorCode` and `GetPoseNotifyData`.|
-|`timeout_ms`|Timeout in milliseconds.|
+|`data.bbox`|List of 2D bounding boxes\.|
+|`data.rgb_image`|RGB image\.|
+|`data.depth_image`|Depth image\.|
+|`data.tf_map`|Pose information in the map coordinate frame\.|
+|`notify_out`|Sync version only; outputs `pose_results`\.|
+|`out_task_id`|Async version only; outputs task ID\.|
+|`on_done`|Async version only; callback with `ErrorCode` and `GetPoseNotifyData`\.|
+|`timeout_ms`|Timeout in milliseconds\.|
 
 **Return value**:
 
-`ErrorCode`.
+`ErrorCode`\.
 
-**C++ example**:
+**C\+\+ example**:
 
 ```C++
 #include <cstdlib>
@@ -2094,13 +2188,13 @@ int main() {
 }
 ```
 
-### 6.4 High-Level Tasks
+### 6\.4 High\-Level Tasks
 
-APIs in this section require `Client::Connect(...)` first.
+APIs in this section require `Client::Connect(...)` first\.
 
-#### 6.4.1 `eco_FindPerson`
+#### 6\.4\.1 `eco_FindPerson`
 
-**Signature** (`robot_func.h`):
+**Signature** \(`robot_func.h`\):
 
 ```C++
 ErrorCode eco_FindPerson(
@@ -2115,23 +2209,23 @@ ErrorCode eco_FindPersonAsync(
 
 **Overview**:
 
-Find-person task.
+Find\-person task\.
 
-**Fields** (request / input):
+**Fields** \(request / input\):
 
 |Name|Description|
 |---|---|
-|`data.user_name`|User name.|
-|`data.user_id`|User ID.|
-|`out_task_id`|Async version only; outputs task ID.|
-|`on_done`|Async version only; callback with `ErrorCode` when the task completes.|
-|`timeout_ms`|Timeout in milliseconds.|
+|`data.user_name`|User name\.|
+|`data.user_id`|User ID\.|
+|`out_task_id`|Async version only; outputs task ID\.|
+|`on_done`|Async version only; callback with `ErrorCode` when the task completes\.|
+|`timeout_ms`|Timeout in milliseconds\.|
 
 **Return value**:
 
-`ErrorCode`.
+`ErrorCode`\.
 
-**C++ example**:
+**C\+\+ example**:
 
 ```C++
 #include <cstdlib>
@@ -2154,9 +2248,9 @@ int main() {
 }
 ```
 
-#### 6.4.2 `eco_Search`
+#### 6\.4\.2 `eco_Search`
 
-**Signature** (`robot_func.h`):
+**Signature** \(`robot_func.h`\):
 
 ```C++
 ErrorCode eco_Search(
@@ -2172,25 +2266,25 @@ ErrorCode eco_SearchAsync(
 
 **Overview**:
 
-Search for objects.
+Search for objects\.
 
-**Fields** (request / input):
+**Fields** \(request / input\):
 
 |Name|Description|
 |---|---|
-|`search_data.object`|Semantic description of the object, including `item`, `color`, `shape`.|
-|`search_data.filter_boxes`|List of filter boxes.|
-|`search_data.area`|Area constraint, including `area_id`, `area_name`.|
-|`result`|Sync version only; outputs matched `BoxData`.|
-|`out_task_id`|Async version only; outputs task ID.|
-|`on_done`|Async version only; callback with `ErrorCode` and `BoxData`.|
-|`timeout_ms`|Timeout in milliseconds.|
+|`search_data.object`|Semantic description of the object, including `item`, `color`, `shape`\.|
+|`search_data.filter_boxes`|List of filter boxes\.|
+|`search_data.area`|Area constraint, including `area_id`, `area_name`\.|
+|`result`|Sync version only; outputs matched `BoxData`\.|
+|`out_task_id`|Async version only; outputs task ID\.|
+|`on_done`|Async version only; callback with `ErrorCode` and `BoxData`\.|
+|`timeout_ms`|Timeout in milliseconds\.|
 
 **Return value**:
 
-`ErrorCode`.
+`ErrorCode`\.
 
-**C++ example**:
+**C\+\+ example**:
 
 ```C++
 #include <cstdlib>
@@ -2216,9 +2310,9 @@ int main() {
 }
 ```
 
-#### 6.4.3 `eco_RobotPreparePose`
+#### 6\.4\.3 `eco_RobotPreparePose`
 
-**Signature** (`robot_func.h`):
+**Signature** \(`robot_func.h`\):
 
 ```C++
 ErrorCode eco_RobotPreparePose(int timeout_ms = kDefaultTaskCompletionTimeoutMs);
@@ -2230,21 +2324,21 @@ ErrorCode eco_RobotPreparePoseAsync(
 
 **Overview**:
 
-Robot prepare pose.
+Robot prepare pose\.
 
-**Fields** (request / input):
+**Fields** \(request / input\):
 
 |Name|Description|
 |---|---|
-|`out_task_id`|Async version only; outputs task ID.|
-|`on_done`|Async version only; callback with `ErrorCode` when the task completes.|
-|`timeout_ms`|Timeout in milliseconds.|
+|`out_task_id`|Async version only; outputs task ID\.|
+|`on_done`|Async version only; callback with `ErrorCode` when the task completes\.|
+|`timeout_ms`|Timeout in milliseconds\.|
 
 **Return value**:
 
-`ErrorCode`.
+`ErrorCode`\.
 
-**C++ example**:
+**C\+\+ example**:
 
 ```C++
 #include <cstdlib>
@@ -2264,9 +2358,9 @@ int main() {
 }
 ```
 
-#### 6.4.4 `eco_RobotEndingPose`
+#### 6\.4\.4 `eco_RobotEndingPose`
 
-**Signature** (`robot_func.h`):
+**Signature** \(`robot_func.h`\):
 
 ```C++
 ErrorCode eco_RobotEndingPose(int timeout_ms = kDefaultTaskCompletionTimeoutMs);
@@ -2278,21 +2372,21 @@ ErrorCode eco_RobotEndingPoseAsync(
 
 **Overview**:
 
-Robot ending pose.
+Robot ending pose\.
 
-**Fields** (request / input):
+**Fields** \(request / input\):
 
 |Name|Description|
 |---|---|
-|`out_task_id`|Async version only; outputs task ID.|
-|`on_done`|Async version only; callback with `ErrorCode` when the task completes.|
-|`timeout_ms`|Timeout in milliseconds.|
+|`out_task_id`|Async version only; outputs task ID\.|
+|`on_done`|Async version only; callback with `ErrorCode` when the task completes\.|
+|`timeout_ms`|Timeout in milliseconds\.|
 
 **Return value**:
 
-`ErrorCode`.
+`ErrorCode`\.
 
-**C++ example**:
+**C\+\+ example**:
 
 ```C++
 #include <cstdlib>
@@ -2312,9 +2406,9 @@ int main() {
 }
 ```
 
-#### 6.4.5 `eco_LookTo`
+#### 6\.4\.5 `eco_LookTo`
 
-**Signature** (`robot_func.h`):
+**Signature** \(`robot_func.h`\):
 
 ```C++
 ErrorCode eco_LookTo(
@@ -2331,23 +2425,23 @@ ErrorCode eco_LookToAsync(
 
 **Overview**:
 
-Observation alignment (`hand_observe` / `head_observe`); use `target` to specify hand or head.
+Observation alignment \(`hand_observe` / `head_observe`\); use `target` to specify hand or head\.
 
-**Fields** (request / input):
+**Fields** \(request / input\):
 
 |Name|Description|
 |---|---|
-|`target`|Body part for observation; `LookToTarget::HAND` for hand, `LookToTarget::HEAD` for head.|
-|`data.position/orientation/box_length/frame_id`|6D box of the observation target.|
-|`out_task_id`|Async version only; outputs task ID.|
-|`on_done`|Async version only; callback with `ErrorCode` when the task completes.|
-|`timeout_ms`|Timeout in milliseconds.|
+|`target`|Body part for observation; `LookToTarget::HAND` for hand, `LookToTarget::HEAD` for head\.|
+|`data.position/orientation/box_length/frame_id`|6D box of the observation target\.|
+|`out_task_id`|Async version only; outputs task ID\.|
+|`on_done`|Async version only; callback with `ErrorCode` when the task completes\.|
+|`timeout_ms`|Timeout in milliseconds\.|
 
 **Return value**:
 
-`ErrorCode`.
+`ErrorCode`\.
 
-**C++ example**:
+**C\+\+ example**:
 
 ```C++
 #include <cstdlib>
@@ -2410,9 +2504,9 @@ int main() {
 }
 ```
 
-#### 6.4.6 `eco_AccurateGrab`
+#### 6\.4\.6 `eco_AccurateGrab`
 
-**Signature** (`robot_func.h`):
+**Signature** \(`robot_func.h`\):
 
 ```C++
 ErrorCode eco_AccurateGrab(
@@ -2427,25 +2521,25 @@ ErrorCode eco_AccurateGrabAsync(
 
 **Overview**:
 
-Accurate grab.
+Accurate grab\.
 
-**Fields** (request / input):
+**Fields** \(request / input\):
 
 |Name|Description|
 |---|---|
-|`data.rgb_image`|RGB image.|
-|`data.depth_image`|Depth image.|
-|`data.tf_goal`|Pose in the coordinate frame.|
-|`data.bbox`|Bounding box of the grab target.|
-|`out_task_id`|Async version only; outputs task ID.|
-|`on_done`|Async version only; callback with `ErrorCode` when the task completes.|
-|`timeout_ms`|Timeout in milliseconds.|
+|`data.rgb_image`|RGB image\.|
+|`data.depth_image`|Depth image\.|
+|`data.tf_goal`|Pose in the coordinate frame\.|
+|`data.bbox`|Bounding box of the grab target\.|
+|`out_task_id`|Async version only; outputs task ID\.|
+|`on_done`|Async version only; callback with `ErrorCode` when the task completes\.|
+|`timeout_ms`|Timeout in milliseconds\.|
 
 **Return value**:
 
-`ErrorCode`.
+`ErrorCode`\.
 
-**C++ example**:
+**C\+\+ example**:
 
 ```C++
 #include <cstdlib>
@@ -2493,9 +2587,9 @@ int main() {
 }
 ```
 
-#### 6.4.7 `eco_MatchObjViews`
+#### 6\.4\.7 `eco_MatchObjViews`
 
-**Signature** (`img_match.h`):
+**Signature** \(`img_match.h`\):
 
 ```C++
 bool eco_MatchObjViews(
@@ -2517,25 +2611,25 @@ bool eco_MatchObjViews(
 
 **Overview**:
 
-Cross-view object matching: given a head-view reference bbox, arm-view image, and arm-view detections, select the same object.
+Cross\-view object matching: given a head\-view reference bbox, arm\-view image, and arm\-view detections, select the same object\.
 
-**Fields** (request / input):
+**Fields** \(request / input\):
 
 |Name|Description|
 |---|---|
-|`head_image`|Head camera RGBD image, typically from `eco_ImageQuery(CameraType::HEAD)`.|
-|`ref_bbox`|Reference bounding box in the head camera image, `[x1,y1,x2,y2]`.|
-|`arm_image`|Arm camera RGBD image, typically from `eco_ImageQuery(CameraType::ARM)`.|
-|`arm_items`|Arm-view detection results; elements are of type `ObjectDetection`.|
-|`out`|On success, outputs the matched arm-view target.|
-|`error_msg`|Used by the version with error message; outputs error description on failure.|
-|`timeout_ms`|HTTP timeout in milliseconds.|
+|`head_image`|Head camera RGBD image, typically from `eco_ImageQuery(CameraType::HEAD)`\.|
+|`ref_bbox`|Reference bounding box in the head camera image, `[x1,y1,x2,y2]`\.|
+|`arm_image`|Arm camera RGBD image, typically from `eco_ImageQuery(CameraType::ARM)`\.|
+|`arm_items`|Arm\-view detection results; elements are of type `ObjectDetection`\.|
+|`out`|On success, outputs the matched arm\-view target\.|
+|`error_msg`|Used by the version with error message; outputs error description on failure\.|
+|`timeout_ms`|HTTP timeout in milliseconds\.|
 
 **Return value**:
 
-`bool`: `true` means matching succeeded; the result is written to `out`.
+`bool`: `true` means matching succeeded; the result is written to `out`\.
 
-**C++ example**:
+**C\+\+ example**:
 
 ```C++
 #include <cstdlib>
@@ -2571,9 +2665,9 @@ int main() {
 }
 ```
 
-#### 6.4.8 `eco_PickWithArmReview`
+#### 6\.4\.8 `eco_PickWithArmReview`
 
-**Signature** (`robot_func.h`):
+**Signature** \(`robot_func.h`\):
 
 ```C++
 ErrorCode eco_PickWithArmReview(
@@ -2590,23 +2684,23 @@ ErrorCode eco_PickWithArmReviewAsync(
 
 **Overview**:
 
-Grab composite flow with arm review: first perform hand observation using the reference-view bbox, then recapture with the arm camera, re-detect with OVD, match across views, and finally execute `eco_AccurateGrab`.
+Grab composite flow with arm review: first perform hand observation using the reference\-view bbox, then recapture with the arm camera, re\-detect with OVD, match across views, and finally execute `eco_AccurateGrab`\.
 
-**Fields** (request / input):
+**Fields** \(request / input\):
 
 |Name|Description|
 |---|---|
-|`view`|Reference-view image, typically the result of `eco_ImageQuery(CameraType::HEAD)`.|
-|`object_bbox`<br>|Reference-view target bounding box; `name` is used as the OVD label for the arm image; defaults to `object` when empty.|
-|`out_task_id`|Async version only; outputs task ID.|
-|`on_done`|Async version only; callback with `ErrorCode` when the task completes.|
-|`timeout_ms`|Task completion timeout in milliseconds.|
+|`view`|Reference\-view image, typically the result of `eco_ImageQuery(CameraType::HEAD)`\.|
+|`object_bbox`|Reference\-view target bounding box; `name` is used as the OVD label for the arm image; defaults to `object` when empty\.|
+|`out_task_id`|Async version only; outputs task ID\.|
+|`on_done`|Async version only; callback with `ErrorCode` when the task completes\.|
+|`timeout_ms`|Task completion timeout in milliseconds\.|
 
 **Return value**:
 
-`ErrorCode`.
+`ErrorCode`\.
 
-**C++ example**:
+**C\+\+ example**:
 
 ```C++
 #include <cstdlib>
@@ -2648,9 +2742,9 @@ int main() {
 }
 ```
 
-#### 6.4.9 `eco_AccuratePlace`
+#### 6\.4\.9 `eco_AccuratePlace`
 
-**Signature** (`robot_func.h`):
+**Signature** \(`robot_func.h`\):
 
 ```C++
 ErrorCode eco_AccuratePlace(
@@ -2665,26 +2759,26 @@ ErrorCode eco_AccuratePlaceAsync(
 
 **Overview**:
 
-Accurate place.
+Accurate place\.
 
-**Fields** (request / input):
+**Fields** \(request / input\):
 
 |Name|Description|
 |---|---|
-|`data.object`|Semantic description of the object.|
-|`data.position`|Placement position.|
-|`data.orientation`|Placement orientation.|
-|`data.box_length`|Target dimensions.|
-|`data.frame_id`|Target coordinate frame.|
-|`out_task_id`|Async version only; outputs task ID.|
-|`on_done`|Async version only; callback with `ErrorCode` when the task completes.|
-|`timeout_ms`|Timeout in milliseconds.|
+|`data.object`|Semantic description of the object\.|
+|`data.position`|Placement position\.|
+|`data.orientation`|Placement orientation\.|
+|`data.box_length`|Target dimensions\.|
+|`data.frame_id`|Target coordinate frame\.|
+|`out_task_id`|Async version only; outputs task ID\.|
+|`on_done`|Async version only; callback with `ErrorCode` when the task completes\.|
+|`timeout_ms`|Timeout in milliseconds\.|
 
 **Return value**:
 
-`ErrorCode`.
+`ErrorCode`\.
 
-**C++ example**:
+**C\+\+ example**:
 
 ```C++
 #include <cstdlib>
@@ -2710,9 +2804,9 @@ int main() {
 }
 ```
 
-#### 6.4.10 `eco_PlaceWithView`
+#### 6\.4\.10 `eco_PlaceWithView`
 
-**Signature** (`robot_func.h`):
+**Signature** \(`robot_func.h`\):
 
 ```C++
 ErrorCode eco_PlaceWithView(
@@ -2737,24 +2831,24 @@ ErrorCode eco_PlaceWithViewAsync(
 
 **Overview**:
 
-Place using head-view pixel point or pixel box: by default uses `semantic_place`; when `recapture_place=true`, back-projects pixels to 3D and executes `accurate_place`.
+Place using head\-view pixel point or pixel box: by default uses `semantic_place`; when `recapture_place=true`, back\-projects pixels to 3D and executes `accurate_place`\.
 
-**Fields** (request / input):
+**Fields** \(request / input\):
 
 |Name|Description|
 |---|---|
-|`view`|Head camera RGBD image, typically from `eco_ImageQuery(CameraType::HEAD)`.|
-|`place_ref`|Length 2 for pixel point `[x,y]`; length 4 for pixel box `[x1,y1,x2,y2]`; the center point is used internally.|
-|`recapture_place`|`false` runs `semantic_place`; `true` back-projects pixels and runs `accurate_place`.|
-|`out_task_id`|Async version only; outputs task ID.|
-|`on_done`|Async version only; callback with `ErrorCode` when the task completes.|
-|`timeout_ms`|Timeout in milliseconds.|
+|`view`|Head camera RGBD image, typically from `eco_ImageQuery(CameraType::HEAD)`\.|
+|`place_ref`|Length 2 for pixel point `[x,y]`; length 4 for pixel box `[x1,y1,x2,y2]`; the center point is used internally\.|
+|`recapture_place`|`false` runs `semantic_place`; `true` back\-projects pixels and runs `accurate_place`\.|
+|`out_task_id`|Async version only; outputs task ID\.|
+|`on_done`|Async version only; callback with `ErrorCode` when the task completes\.|
+|`timeout_ms`|Timeout in milliseconds\.|
 
 **Return value**:
 
-`ErrorCode`.
+`ErrorCode`\.
 
-**C++ example**:
+**C\+\+ example**:
 
 ```C++
 #include <cstdlib>
@@ -2779,9 +2873,9 @@ int main() {
 }
 ```
 
-#### 6.4.11 `eco_PlaceIn`
+#### 6\.4\.11 `eco_PlaceIn`
 
-**Signature** (`robot_func.h`):
+**Signature** \(`robot_func.h`\):
 
 ```C++
 ErrorCode eco_PlaceIn(
@@ -2798,23 +2892,23 @@ ErrorCode eco_PlaceInAsync(
 
 **Overview**:
 
-Recommended placement inside a container: uses the first 4 elements of `carrier_bbox` as the container box and places according to the "inside" protocol of `semantic_place`.
+Recommended placement inside a container: uses the first 4 elements of `carrier_bbox` as the container box and places according to the "inside" protocol of `semantic_place`\.
 
-**Fields** (request / input):
+**Fields** \(request / input\):
 
 |Name|Description|
 |---|---|
-|`view`|Head camera RGBD image, typically from `eco_ImageQuery(CameraType::HEAD)`.|
-|`carrier_bbox`|Container bounding box; at least 4 values, used as `[x1,y1,x2,y2]`.|
-|`out_task_id`|Async version only; outputs task ID.|
-|`on_done`|Async version only; callback with `ErrorCode` when the task completes.|
-|`timeout_ms`|Task completion timeout in milliseconds.|
+|`view`|Head camera RGBD image, typically from `eco_ImageQuery(CameraType::HEAD)`\.|
+|`carrier_bbox`|Container bounding box; at least 4 values, used as `[x1,y1,x2,y2]`\.|
+|`out_task_id`|Async version only; outputs task ID\.|
+|`on_done`|Async version only; callback with `ErrorCode` when the task completes\.|
+|`timeout_ms`|Task completion timeout in milliseconds\.|
 
 **Return value**:
 
-`ErrorCode`.
+`ErrorCode`\.
 
-**C++ example**:
+**C\+\+ example**:
 
 ```C++
 #include <cstdlib>
@@ -2839,9 +2933,9 @@ int main() {
 }
 ```
 
-#### 6.4.12 `eco_Speech`
+#### 6\.4\.12 `eco_Speech`
 
-**Signature** (`robot_func.h`):
+**Signature** \(`robot_func.h`\):
 
 ```C++
 ErrorCode eco_Speech(const std::string& text);
@@ -2849,19 +2943,19 @@ ErrorCode eco_Speech(const std::string& text);
 
 **Overview**:
 
-Robot app text-to-speech. Suitable for demo flow completion, task errors, or on-site prompts.
+Robot app text\-to\-speech\. Suitable for demo flow completion, task errors, or on\-site prompts\.
 
-**Fields** (request / input):
+**Fields** \(request / input\):
 
 |Name|Description|
 |---|---|
-|`text`|Text content to speak.|
+|`text`|Text content to speak\.|
 
 **Return value**:
 
-`ErrorCode`.
+`ErrorCode`\.
 
-**C++ example**:
+**C\+\+ example**:
 
 ```C++
 #include <cstdlib>
@@ -2881,13 +2975,13 @@ int main() {
 }
 ```
 
-### 6.5 Body Control
+### 6\.5 Body Control
 
-APIs in this section require `Client::Connect(...)` first.
+APIs in this section require `Client::Connect(...)` first\.
 
-#### 6.5.1 `eco_RobotHeightCtrl`
+#### 6\.5\.1 `eco_RobotHeightCtrl`
 
-**Signature** (`robot_func.h`):
+**Signature** \(`robot_func.h`\):
 
 ```C++
 ErrorCode eco_RobotHeightCtrl(
@@ -2902,22 +2996,22 @@ ErrorCode eco_RobotHeightCtrlAsync(
 
 **Overview**:
 
-Robot body height control.
+Robot body height control\.
 
-**Fields** (request / input):
+**Fields** \(request / input\):
 
 |Name|Description|
 |---|---|
-|`data.value`|Height value, range `[0, 0.44]` meters.|
-|`out_task_id`|Async version only; outputs task ID.|
-|`on_done`|Async version only; callback with `ErrorCode` when the task completes.|
-|`timeout_ms`|Timeout in milliseconds.|
+|`data.value`|Height value, range `[0, 0.44]` meters\.|
+|`out_task_id`|Async version only; outputs task ID\.|
+|`on_done`|Async version only; callback with `ErrorCode` when the task completes\.|
+|`timeout_ms`|Timeout in milliseconds\.|
 
 **Return value**:
 
-`ErrorCode`.
+`ErrorCode`\.
 
-**C++ example**:
+**C\+\+ example**:
 
 ```C++
 #include <cstdlib>
@@ -2940,9 +3034,9 @@ int main() {
 }
 ```
 
-#### 6.5.2 `eco_RobotHeadCtrl`
+#### 6\.5\.2 `eco_RobotHeadCtrl`
 
-**Signature** (`robot_func.h`):
+**Signature** \(`robot_func.h`\):
 
 ```C++
 ErrorCode eco_RobotHeadCtrl(
@@ -2957,22 +3051,22 @@ ErrorCode eco_RobotHeadCtrlAsync(
 
 **Overview**:
 
-Robot head control.
+Robot head control\.
 
-**Fields** (request / input):
+**Fields** \(request / input\):
 
 |Name|Description|
 |---|---|
-|`data.value`|Head angle, range `[0, 1.3]` radians.|
-|`out_task_id`|Async version only; outputs task ID.|
-|`on_done`|Async version only; callback with `ErrorCode` when the task completes.|
-|`timeout_ms`|Timeout in milliseconds.|
+|`data.value`|Head angle, range `[0, 1.3]` radians\.|
+|`out_task_id`|Async version only; outputs task ID\.|
+|`on_done`|Async version only; callback with `ErrorCode` when the task completes\.|
+|`timeout_ms`|Timeout in milliseconds\.|
 
 **Return value**:
 
-`ErrorCode`.
+`ErrorCode`\.
 
-**C++ example**:
+**C\+\+ example**:
 
 ```C++
 #include <cstdlib>
@@ -2995,9 +3089,9 @@ int main() {
 }
 ```
 
-#### 6.5.3 `eco_RobotArmCtrl`
+#### 6\.5\.3 `eco_RobotArmCtrl`
 
-**Signature** (`robot_func.h`):
+**Signature** \(`robot_func.h`\):
 
 ```C++
 ErrorCode eco_RobotArmCtrl(
@@ -3012,22 +3106,22 @@ ErrorCode eco_RobotArmCtrlAsync(
 
 **Overview**:
 
-Robot arm control.
+Robot arm control\.
 
-**Fields** (request / input):
+**Fields** \(request / input\):
 
 |Name|Description|
 |---|---|
-|`data.mode`|Control mode; common values: `2` homing, `6` gripper open, `7` gripper close, `9` box-opening pose, `40` maintenance pose.|
-|`out_task_id`|Async version only; outputs task ID.|
-|`on_done`|Async version only; callback with `ErrorCode` when the task completes.|
-|`timeout_ms`|Timeout in milliseconds.|
+|`data.mode`|Control mode; common values: `2` homing, `6` gripper open, `7` gripper close, `9` box\-opening pose, `40` maintenance pose\.|
+|`out_task_id`|Async version only; outputs task ID\.|
+|`on_done`|Async version only; callback with `ErrorCode` when the task completes\.|
+|`timeout_ms`|Timeout in milliseconds\.|
 
 **Return value**:
 
-`ErrorCode`.
+`ErrorCode`\.
 
-**C++ example**:
+**C\+\+ example**:
 
 ```C++
 #include <cstdlib>
@@ -3050,9 +3144,9 @@ int main() {
 }
 ```
 
-#### 6.5.4 `eco_RobotPoseCtrl`
+#### 6\.5\.4 `eco_RobotPoseCtrl`
 
-**Signature** (`robot_func.h`):
+**Signature** \(`robot_func.h`\):
 
 ```C++
 ErrorCode eco_RobotPoseCtrl(
@@ -3067,22 +3161,22 @@ ErrorCode eco_RobotPoseCtrlAsync(
 
 **Overview**:
 
-Manipulator pose control.
+Manipulator pose control\.
 
-**Fields** (request / input):
+**Fields** \(request / input\):
 
 |Name|Description|
 |---|---|
-|`data.object_pose`|Target pose list; each item includes `frame_id`, `position`, `orientation`.|
-|`out_task_id`|Async version only; outputs task ID.|
-|`on_done`|Async version only; callback with `ErrorCode` when the task completes.|
-|`timeout_ms`|Timeout in milliseconds.|
+|`data.object_pose`|Target pose list; each item includes `frame_id`, `position`, `orientation`\.|
+|`out_task_id`|Async version only; outputs task ID\.|
+|`on_done`|Async version only; callback with `ErrorCode` when the task completes\.|
+|`timeout_ms`|Timeout in milliseconds\.|
 
 **Return value**:
 
-`ErrorCode`.
+`ErrorCode`\.
 
-**C++ example**:
+**C\+\+ example**:
 
 ```C++
 #include <cstdlib>
@@ -3110,13 +3204,13 @@ int main() {
 }
 ```
 
-### 6.6 Task Pause / Resume / Cancel
+### 6\.6 Task Pause / Resume / Cancel
 
-APIs in this section require `Client::Connect(...)` first.
+APIs in this section require `Client::Connect(...)` first\.
 
-#### 6.6.1 `eco_StopAll`
+#### 6\.6\.1 `eco_StopAll`
 
-**Signature** (`robot_func.h`):
+**Signature** \(`robot_func.h`\):
 
 ```C++
 ErrorCode eco_StopAll(int timeout_ms = kDefaultTaskResponseTimeoutMs);
@@ -3128,21 +3222,21 @@ ErrorCode eco_StopAllAsync(
 
 **Overview**:
 
-Cancel all tasks.
+Cancel all tasks\.
 
-**Fields** (request / input):
+**Fields** \(request / input\):
 
 |Name|Description|
 |---|---|
-|`out_task_id`|Async version only; outputs task ID.|
-|`on_done`|Async version only; callback with `ErrorCode` when the task completes.|
-|`timeout_ms`|Response timeout in milliseconds; default `10000`.|
+|`out_task_id`|Async version only; outputs task ID\.|
+|`on_done`|Async version only; callback with `ErrorCode` when the task completes\.|
+|`timeout_ms`|Response timeout in milliseconds; default `10000`\.|
 
 **Return value**:
 
-`ErrorCode`.
+`ErrorCode`\.
 
-**C++ example**:
+**C\+\+ example**:
 
 ```C++
 #include <cstdlib>
@@ -3162,9 +3256,9 @@ int main() {
 }
 ```
 
-#### 6.6.2 `eco_PauseMission` / `eco_ResumeMission` / `eco_CancelMission`
+#### 6\.6\.2 `eco_PauseMission` / `eco_ResumeMission` / `eco_CancelMission`
 
-**Signature** (`robot_func.h`):
+**Signature** \(`robot_func.h`\):
 
 ```C++
 ErrorCode eco_PauseMission(const std::string& task_id);
@@ -3174,19 +3268,19 @@ ErrorCode eco_CancelMission(const std::string& task_id);
 
 **Overview**:
 
-Pause, resume, or cancel a specific task; corresponds to Python `eco_missionControl` `pause` / `resume` / `cancel`. For tasks controlled via pause/resume, the SDK's `timeout_ms` while waiting for completion pauses during pause and resumes counting after resume.
+Pause, resume, or cancel a specific task; corresponds to Python `eco_missionControl` `pause` / `resume` / `cancel`\. For tasks controlled via pause/resume, the SDK's `timeout_ms` while waiting for completion pauses during pause and resumes counting after resume\.
 
-**Fields** (request / input):
+**Fields** \(request / input\):
 
 |Name|Description|
 |---|---|
-|`task_id`|Task ID, typically from `out_task_id` returned by an async API.|
+|`task_id`|Task ID, typically from `out_task_id` returned by an async API\.|
 
 **Return value**:
 
-`ErrorCode`.
+`ErrorCode`\.
 
-**C++ example**:
+**C\+\+ example**:
 
 ```C++
 #include <cstdlib>
@@ -3209,13 +3303,13 @@ int main() {
 }
 ```
 
-### 6.7 Robot Status
+### 6\.7 Robot Status
 
-APIs in this section require `Client::Connect(...)` first. After the SDK connects, it automatically fetches full RobotInfo once and caches it; subsequent `robot_info` reports update the cache incrementally.
+APIs in this section require `Client::Connect(...)` first\. After the SDK connects, it automatically fetches full RobotInfo once and caches it; subsequent `robot_info` reports update the cache incrementally\.
 
-#### 6.7.1 `eco_RobotInfo`
+#### 6\.7\.1 `eco_RobotInfo`
 
-**Signature** (`robot_info.h`):
+**Signature** \(`robot_info.h`\):
 
 ```C++
 ErrorCode eco_RobotInfo(RobotInfoData& out);
@@ -3223,19 +3317,19 @@ ErrorCode eco_RobotInfo(RobotInfoData& out);
 
 **Overview**:
 
-Get the latest robot status cache maintained internally by the SDK.
+Get the latest robot status cache maintained internally by the SDK\.
 
-**Fields** (request / input):
+**Fields** \(request / input\):
 
 |Name|Description|
 |---|---|
-|`out`|Outputs the latest full cache snapshot.|
+|`out`|Outputs the latest full cache snapshot\.|
 
 **Return value**:
 
-`ErrorCode`: `code==0` means the cache was retrieved; non-zero means the cache is not yet initialized or internal state is unavailable.
+`ErrorCode`: `code==0` means the cache was retrieved; non\-zero means the cache is not yet initialized or internal state is unavailable\.
 
-**C++ example**:
+**C\+\+ example**:
 
 ```C++
 #include <cstdlib>
@@ -3257,9 +3351,9 @@ int main() {
 }
 ```
 
-#### 6.7.2 `eco_RefreshRobotInfo`
+#### 6\.7\.2 `eco_RefreshRobotInfo`
 
-**Signature** (`robot_info.h`):
+**Signature** \(`robot_info.h`\):
 
 ```C++
 ErrorCode eco_RefreshRobotInfo(const std::vector<std::string>& topics);
@@ -3267,19 +3361,19 @@ ErrorCode eco_RefreshRobotInfo(const std::vector<std::string>& topics);
 
 **Overview**:
 
-Manually refresh specified fields in the SDK's internal RobotInfo cache. When `topics` is empty, refreshes all fields.
+Manually refresh specified fields in the SDK's internal RobotInfo cache\. When `topics` is empty, refreshes all fields\.
 
-**Fields** (request / input):
+**Fields** \(request / input\):
 
 |Name|Description|
 |---|---|
-|`topics`|List of status topics to refresh, e.g. `battery`, `pos`, `workState`; empty means refresh all.|
+|`topics`|List of status topics to refresh, e\.g\. `battery`, `pos`, `workState`; empty means refresh all\.|
 
 **Return value**:
 
-`ErrorCode`: `code==0` means the oneshot fetch succeeded and was merged into the cache.
+`ErrorCode`: `code==0` means the oneshot fetch succeeded and was merged into the cache\.
 
-**C++ example**:
+**C\+\+ example**:
 
 ```C++
 #include <cstdlib>
@@ -3299,9 +3393,9 @@ int main() {
 }
 ```
 
-#### 6.7.3 `eco_RobotWorkState` \~ `eco_RobotFurniture`
+#### 6\.7\.3 `eco_RobotWorkState` \~ `eco_RobotFurniture`
 
-The following APIs read the corresponding sub-state from the cache:
+The following APIs read the corresponding sub\-state from the cache:
 
 |API|Output type|Key fields|
 |---|---|---|
@@ -3310,11 +3404,11 @@ The following APIs read the corresponding sub-state from the cache:
 |`eco_RobotAlarm(std::vector<int>& out)`|Alarm code list|Exception codes|
 |`eco_RobotPosition(RobotPos& out)`|`RobotPos`|`room`, `x`, `y`, `yaw`|
 |`eco_RobotMapInfo(MapInfo& out)`|`MapInfo`|`mid`, `mname`, dimensions, origin, grid data|
-|`eco_RobotFurniture(FurnitureInfo& out)`|`FurnitureInfo`|Furniture list (`fid`, `fname`, `mssid`)|
+|`eco_RobotFurniture(FurnitureInfo& out)`|`FurnitureInfo`|Furniture list \(`fid`, `fname`, `mssid`\)|
 
-All return `ErrorCode`; non-zero means the cache is not yet initialized or the corresponding field is unavailable.
+All return `ErrorCode`; non\-zero means the cache is not yet initialized or the corresponding field is unavailable\.
 
-**C++ example**:
+**C\+\+ example**:
 
 ```C++
 #include <cstdlib>
@@ -3350,9 +3444,9 @@ int main() {
 }
 ```
 
-#### 6.7.4 `eco_RegisterRobotInfoCallback` / `eco_UnregisterRobotInfoCallback`
+#### 6\.7\.4 `eco_RegisterRobotInfoCallback` / `eco_UnregisterRobotInfoCallback`
 
-**Signature** (`robot_info.h`):
+**Signature** \(`robot_info.h`\):
 
 ```C++
 ErrorCode eco_RegisterRobotInfoCallback(
@@ -3363,21 +3457,21 @@ ErrorCode eco_UnregisterRobotInfoCallback(const std::string& registration_id);
 
 **Overview**:
 
-Register / unregister local `robot_info` incremental callbacks. Callback parameter is `RobotInfoPartial`.
+Register / unregister local `robot_info` incremental callbacks\. Callback parameter is `RobotInfoPartial`\.
 
-**Fields** (request / input):
+**Fields** \(request / input\):
 
 |Name|Description|
 |---|---|
-|`out_registration_id`|Outputs local registration ID.|
-|`on_report`|Callback parameter is `RobotInfoPartial`.|
-|`registration_id`|Registration ID returned at registration time; used when unregistering.|
+|`out_registration_id`|Outputs local registration ID\.|
+|`on_report`|Callback parameter is `RobotInfoPartial`\.|
+|`registration_id`|Registration ID returned at registration time; used when unregistering\.|
 
 **Return value**:
 
-`ErrorCode`.
+`ErrorCode`\.
 
-**C++ example**:
+**C\+\+ example**:
 
 ```C++
 #include <chrono>
@@ -3411,13 +3505,13 @@ int main() {
 }
 ```
 
-### 6.8 Additional C++ APIs
+### 6\.8 Additional C\+\+ APIs
 
-The following APIs exist only in the C++ public headers and are therefore grouped at the end.
+The following APIs exist only in the C\+\+ public headers and are therefore grouped at the end\.
 
-#### 6.8.1 `eco_GetDefaultLinkUrl`
+#### 6\.8\.1 `eco_GetDefaultLinkUrl`
 
-**Signature** (`client.h`):
+**Signature** \(`client.h`\):
 
 ```C++
 std::string eco_GetDefaultLinkUrl();
@@ -3425,9 +3519,9 @@ std::string eco_GetDefaultLinkUrl();
 
 **Overview**:
 
-Returns the SDK default connection URL. Built from environment variable `ECO_ROBOT_HOST` (default `10.10.10.11`) and port `9900`.
+Returns the SDK default connection URL\. Built from environment variable `ECO_ROBOT_HOST` \(default `10.10.10.11`\) and port `9900`\.
 
-**C++ example**:
+**C\+\+ example**:
 
 ```C++
 #include <cstdlib>
@@ -3441,9 +3535,9 @@ int main() {
 }
 ```
 
-#### 6.8.2 `eco_SetCancellationFlag`
+#### 6\.8\.2 `eco_SetCancellationFlag`
 
-**Signature** (`robot_func.h`):
+**Signature** \(`robot_func.h`\):
 
 ```C++
 void eco_SetCancellationFlag(std::atomic<bool>* flag);
@@ -3451,9 +3545,9 @@ void eco_SetCancellationFlag(std::atomic<bool>* flag);
 
 **Overview**:
 
-Sets a cooperative cancellation flag. When the external `atomic<bool>` pointer is set to `true`, SDK internal wait loops end as soon as possible (returning `code==4` interrupted). See §5.2 Cooperative Cancellation for usage.
+Sets a cooperative cancellation flag\. When the external `atomic<bool>` pointer is set to `true`, SDK internal wait loops end as soon as possible \(returning `code==4` interrupted\)\. See §5\.2 Cooperative Cancellation for usage\.
 
-**C++ example**:
+**C\+\+ example**:
 
 ```C++
 #include <atomic>
@@ -3487,37 +3581,39 @@ int main() {
 
 ---
 
-## 7. Learning Path
+## 7\. Learning Path
 
-If you are using the C++ SDK for the first time, follow this order:
+If you are using the C\+\+ SDK for the first time, follow this order:
 
 |Stage|Goal|Topics|
 |---|---|---|
-|**1. Prepare environment**|Able to compile|Read §1 Overview → §2 Requirements → §3 Obtaining the package|
-|**2. Build and run**|Demo runs successfully|Read §4 Build and Run|
-|**3. First connection**|Code connects to the robot|Run the example in §5.1 Connection and Basic Calls|
-|**4. Basic control**|Move + capture images|Read §6.2.4 `eco_ChassisMove` and §6.3.1 `eco_ImageQuery`|
-|**5. Perception and detection**|Recognize objects|Read §6.1.1 `eco_DetectObjects`|
-|**6. Pick and place**|Complete pick-and-place loop|Read §6.4.5 `eco_LookTo` → §6.4.6 `eco_AccurateGrab` → §6.4.11 `eco_PlaceIn`; simplified flow in §6.4.8 `eco_PickWithArmReview`|
-|**7. Mapping and navigation**|Autonomous robot movement|Read §6.2.1, §6.2.5, §6.2.6|
-|**8. Desk organization (VLM)**|AI-driven organization|Read §6.1.6 `eco_DeskIntentPlan` and its composition chain|
-|**9. Advanced usage**|Async, status subscription|Read §5.2 (cancellation), §6.7 (status callbacks)|
+|**1\. Prepare environment**|Able to compile|Read §1 Overview → §2 Requirements → §3 Obtaining the package|
+|**2\. Build and run**|Demo runs successfully|Read §4 Build and Run|
+|**3\. First connection**|Code connects to the robot|Run the example in §5\.1 Connection and Basic Calls|
+|**4\. Basic control**|Move \+ capture images|Read §6\.2\.4 `eco_ChassisMove` and §6\.3\.1 `eco_ImageQuery`|
+|**5\. Perception and detection**|Recognize objects|Read §6\.1\.1 `eco_DetectObjects`|
+|**6\. Pick and place**|Complete pick\-and\-place loop|Read §6\.4\.5 `eco_LookTo` → §6\.4\.6 `eco_AccurateGrab` → §6\.4\.11 `eco_PlaceIn`; simplified flow in §6\.4\.8 `eco_PickWithArmReview`|
+|**7\. Mapping and navigation**|Autonomous robot movement|Read §6\.2\.1, §6\.2\.5, §6\.2\.6|
+|**8\. Desk organization \(VLM\)**|AI\-driven organization|Read §6\.1\.6 `eco_DeskIntentPlan` and its composition chain|
+|**9\. Advanced usage**|Async, status subscription|Read §5\.2 \(cancellation\), §6\.7 \(status callbacks\)|
 
-> **Troubleshooting**: If you run into problems at any point, see §8 Troubleshooting first.
+> **Troubleshooting**: If you run into problems at any point, see §8 Troubleshooting first\.
 
 ---
 
-## 8. Troubleshooting
+## 8\. Troubleshooting
 
-Common issues grouped by category for quick diagnosis.
+Common issues grouped by category for quick diagnosis\.
 
-### 8.1 Connection failure
+### 8\.1 Connection failure
 
-- Check `ws://<robot_ip>:9900/` connectivity, on-device services, and firewall.
-- Confirm `ECO_ROBOT_HOST` is set to the IP shown on the robot screen.
-- Confirm the robot-side body control service (WebSocket/9900) is running normally.
+- Check `ws://<robot_ip>:9900/` connectivity, on\-device services, and firewall\.
 
-### 8.2 Shared library not found
+- Confirm `ECO_ROBOT_HOST` is set to the IP shown on the robot screen\.
+
+- Confirm the robot\-side body control service \(WebSocket/9900\) is running normally\.
+
+### 8\.2 Shared library not found
 
 Typical symptom:
 
@@ -3526,7 +3622,9 @@ error while loading shared libraries: librobot_sdk.so
 ```
 
 Remediation:
-- Distribute `out/<arch>/` as a whole (including `librobot_sdk.so.0`).
+
+- Distribute `out/<arch>/` as a whole \(including `librobot_sdk.so.0`\)\.
+
 - Set `LD_LIBRARY_PATH`:
 
 ```Bash
@@ -3540,13 +3638,15 @@ export LD_LIBRARY_PATH=$PWD/out/x86:$LD_LIBRARY_PATH
 g++ ... -Wl,-rpath,'$ORIGIN/../lib' -lrobot_sdk
 ```
 
-### 8.3 ARM build failure
+### 8\.3 ARM build failure
 
-- Check the `aarch64-linux-gnu` toolchain and CMake compiler settings.
-- Confirm `ARCH=arm` is set correctly.
-- When cross-compiling OpenCV, confirm `OpenCV_DIR` points to libraries for the correct architecture.
+- Check the `aarch64-linux-gnu` toolchain and CMake compiler settings\.
 
-### 8.4 Task cannot be interrupted
+- Confirm `ARCH=arm` is set correctly\.
+
+- When cross\-compiling OpenCV, confirm `OpenCV_DIR` points to libraries for the correct architecture\.
+
+### 8\.4 Task cannot be interrupted
 
 Use `eco_SetCancellationFlag` for cooperative cancellation, together with signal handling:
 
@@ -3557,10 +3657,12 @@ robot_sdk::eco_SetCancellationFlag(&cancelled);
 cancelled = true;
 ```
 
-To ensure robot-side tasks are also terminated, use `eco_StopAll()` or `eco_CancelMission(task_id)` as well.
+To ensure robot\-side tasks are also terminated, use `eco_StopAll()` or `eco_CancelMission(task_id)` as well\.
 
-### 8.5 HTTP returns null pointer
+### 8\.5 HTTP returns null pointer
 
-- Check the HTTP service address and that `ECO_ROBOT_HOST` is correct.
-- Check that request fields are complete and image encoding is valid base64.
-- When the full API (e.g. `eco_PutWhere`) returns `nullptr`, it is usually a network/parsing issue; try the Simple version first to inspect `error_msg`.
+- Check the HTTP service address and that `ECO_ROBOT_HOST` is correct\.
+
+- Check that request fields are complete and image encoding is valid base64\.
+
+- When the full API \(e\.g\. `eco_PutWhere`\) returns `nullptr`, it is usually a network/parsing issue; try the Simple version first to inspect `error_msg`\.

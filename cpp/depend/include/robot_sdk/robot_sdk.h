@@ -4,7 +4,7 @@
  *
  * 使用方式：\#include <robot_sdk/robot_sdk.h>，链接 librobot_sdk（或 robot_sdk 目标），C++17。
  *
- * @note 当前 SDK 版本为 1.1.0。构建产物的真实库文件为 librobot_sdk.so.1.1.0，
+ * @note 当前 SDK 版本为 2.1.0。构建产物的真实库文件为 librobot_sdk.so.2.1.0，
  *       同时保留 librobot_sdk.so 链接名，使用方仍可通过 -lrobot_sdk 或 CMake 目标链接。
  */
 #ifndef ROBOT_SDK_ROBOT_SDK_H_

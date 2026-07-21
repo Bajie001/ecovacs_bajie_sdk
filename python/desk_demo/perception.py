@@ -57,7 +57,7 @@ OUTPUT_DIR = os.path.join(SCRIPT_DIR, "outputs")
 PERCEPTION_SDK_TIMEOUT_SEC = 150.0
 
 # 与 DeskConfig.head_sweep_angles_rad 默认一致；供函数签名默认值使用
-DEFAULT_HEAD_SWEEP_ANGLES_RAD: Tuple[float, ...] = (0.15, 0.2, 0.25, 0.3, 0.35, 0.4)
+DEFAULT_HEAD_SWEEP_ANGLES_RAD: Tuple[float, ...] = (0.2, 0.3, 0.4)
 
 
 def set_robot_head_angle(
@@ -596,7 +596,7 @@ async def main():
     parser.add_argument(
         "--head-sweep-rad",
         default="",
-        help="逗号分隔采样弧度（≥2）；默认内置六档",
+        help="逗号分隔采样弧度（≥2）；默认 0.2,0.3,0.4",
     )
 
     args = parser.parse_args()

@@ -80,7 +80,7 @@ NOTEBOOKS: list[tuple[str, list[dict]]] = [
 
                 **认识机器人 → 装好 SDK → 连上机器人 → 查接口 → 看状态 → 拍照 → 检测 → 导航/控制 → 异步任务 → 抓放闭环 → 读懂 demo**
 
-                参考文献：《八界机器人 SDK 开发文档（Python）v0.3.0》。
+                参考文献：《八界机器人 SDK 开发文档（Python）》。
                 """
             ),
             md(
@@ -139,7 +139,7 @@ NOTEBOOKS: list[tuple[str, list[dict]]] = [
                 - 分清 WebSocket mission 类能力和 HTTP 感知类能力。
                 - 建立第一组机器人使用习惯。
 
-                参考文献：《八界机器人 SDK 开发文档（Python）v0.3.0》第 3、4、6、7 章。
+                参考文献：《八界机器人 SDK 开发文档（Python）》第 3、4、6、7 章。
                 """
             ),
             md(
@@ -182,7 +182,7 @@ NOTEBOOKS: list[tuple[str, list[dict]]] = [
                 - 不要连续狂发动作命令。导航、抓取、放置都需要时间完成。
                 - 做任务前先看状态：电量、告警、是否正在工作、地图/家具是否存在。
                 - 拍照和检测依赖视角。看不到、被遮挡、光照差，检测就可能失败。
-                - Linux 板 IP 才是 SDK 连接地址，常见默认值是 `ws://10.10.10.12:9900/`。这个 IP 需要到机器人网页配置页面查询或设置，不要直接使用屏幕显示的安卓 IP。
+                - Linux 板 IP 才是 SDK 连接地址，常见默认值是 `ws://10.10.10.11:9900/`。这个 IP 需要到机器人网页配置页面查询或设置，不要直接使用屏幕显示的安卓 IP。
                 - 真实机器人旁边有人时再执行移动、抓取、放置；notebook 默认把这些开关关掉。
                 """
             ),
@@ -249,22 +249,41 @@ NOTEBOOKS: list[tuple[str, list[dict]]] = [
                 from pathlib import Path
 
                 DEMO_PYTHON_DIR = Path.cwd().parent
-                wheels = sorted(DEMO_PYTHON_DIR.glob("bajie_sdk-0.3.0-*.whl"))
+                wheels = sorted(DEMO_PYTHON_DIR.glob("bajie_sdk-*-cp310-*.whl"))
                 print("wheel search dir:", DEMO_PYTHON_DIR)
                 for wheel in wheels:
                     print(wheel.name)
                 if not wheels:
                     print("没有找到 wheel。请确认当前 notebook 从 beginner_journey 目录启动。")
+                else:
+                    print(f"共找到 {len(wheels)} 个 wheel 文件。")
                 """
             ),
             md(
                 """
                 ## 安装说明
 
-                根据机器架构选择 wheel：
+                `bajie_sdk` 以 whl 包形式随机器人出厂提供，**当前发行要求 Python 3.10**（`cp310`）。
+                x86_64 与 arm64（aarch64）为不同 wheel，须按目标机器 CPU 架构选用对应文件。
 
-                - x86_64：`bajie_sdk-0.3.0-cp310-cp310-linux_x86_64.whl`
-                - arm64/aarch64：`bajie_sdk-0.3.0-cp310-cp310-linux_aarch64.whl`
+                **x86_64** 示例：
+
+                ```bash
+                python3 -m pip install ./bajie_sdk-*-cp310-cp310-linux_x86_64.whl
+                ```
+
+                **arm64（aarch64）** 示例：
+
+                ```bash
+                python3 -m pip install ./bajie_sdk-*-cp310-cp310-linux_aarch64.whl
+                ```
+
+                > **建议使用虚拟环境**（可避免依赖冲突）：
+                > ```bash
+                > python3 -m venv .venv
+                > source .venv/bin/activate
+                > pip install ./bajie_sdk-*-cp310-cp310-linux_x86_64.whl
+                > ```
 
                 如果这台机器已经安装过 SDK，可以跳过安装 cell，只运行导入验证。
                 """
@@ -281,12 +300,19 @@ NOTEBOOKS: list[tuple[str, list[dict]]] = [
 
                     machine = platform.machine()
                     if machine in ("x86_64", "amd64"):
-                        wheel = DEMO_PYTHON_DIR / "bajie_sdk-0.3.0-cp310-cp310-linux_x86_64.whl"
+                        arch_glob = "*cp310-cp310-linux_x86_64.whl"
                     elif machine in ("aarch64", "arm64"):
-                        wheel = DEMO_PYTHON_DIR / "bajie_sdk-0.3.0-cp310-cp310-linux_aarch64.whl"
+                        arch_glob = "*cp310-cp310-linux_aarch64.whl"
                     else:
                         raise RuntimeError(f"Unknown architecture: {machine}")
 
+                    candidates = sorted(DEMO_PYTHON_DIR.glob(f"bajie_sdk-{arch_glob}"))
+                    if not candidates:
+                        raise FileNotFoundError(
+                            f"未找到匹配 {arch_glob} 的 wheel 文件，请确认 wheel 已放入 {DEMO_PYTHON_DIR}"
+                        )
+                    wheel = candidates[0]
+                    print(f"安装: {wheel.name}")
                     subprocess.check_call([sys.executable, "-m", "pip", "install", str(wheel)])
                 else:
                     print("INSTALL_SDK is False. Skipping install.")
@@ -376,7 +402,7 @@ NOTEBOOKS: list[tuple[str, list[dict]]] = [
                 ## 故障排查卡片
 
                 - `Connect()` 失败：先到机器人网页配置页面查询或设置 Linux 板 IP，再检查端口 9900、网络连通、机器人服务状态。
-                - 连接地址必须包含协议和端口，例如 `ws://10.10.10.12:9900/`。
+                - 连接地址必须包含协议和端口，例如 `ws://10.10.10.11:9900/`。
                 - 屏幕上的安卓 IP 不一定是 SDK 要连的 Linux 板 IP；以网页配置页面中的 Linux 板 IP 为准。
 
                 ## 小练习

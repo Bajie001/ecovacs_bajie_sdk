@@ -102,7 +102,7 @@ struct DeskConfig {
   float connect_timeout_sec = 60.0f;
   int max_loops = 3;
   bool enable_vlm_head_angle_suggest = true;
-  std::vector<float> head_sweep_angles_rad = {0.15f, 0.2f,  0.25f, 0.3f, 0.35f, 0.4f};
+  std::vector<float> head_sweep_angles_rad = {0.2f, 0.3f, 0.4f};
   float head_sweep_sleep_sec = 0.3f;
   float vlm_suggest_angle_timeout_sec = 150.0f;
   int sdk_max_attempts = 3;

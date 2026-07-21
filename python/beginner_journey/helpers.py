@@ -11,7 +11,7 @@ from pprint import pprint
 from typing import Any, Iterable, Optional
 
 
-DEFAULT_WS_URL = "ws://10.88.41.120:9900/"
+DEFAULT_WS_URL = "ws://10.10.10.11:9900/"
 
 
 def connect_robot(ws_url: str = DEFAULT_WS_URL, timeout_sec: float = 8.0) -> Any:

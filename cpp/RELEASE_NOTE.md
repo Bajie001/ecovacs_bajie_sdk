@@ -1,19 +1,44 @@
-# Release 1.1.0
+# Release 2.1.0
+无变化
+
+## 旧版本日志
+
+### Release 1.5.0
+无变化
+
+### Release 1.4.0
+
+> C++ SDK / demo 相对于 1.3.0 的新增内容。
+
+#### 新增功能
+
+- **C++ SDK 预编译库升级至 1.4.0**：`depend/lib/{x86,arm}` 更新为 `librobot_sdk.so.1.4.0`，并同步 CMake 导入目标文件，构建时会链接 1.4.0 版本动态库
+- **动态库链接结构调整**：`librobot_sdk.so` 与 `librobot_sdk.so.1` 调整为软链接，分别指向 `librobot_sdk.so.1` 与 `librobot_sdk.so.1.4.0`，使用方仍可通过 `-lrobot_sdk` 或 CMake 目标链接
+- **清理规则补充**：`make clean` 现在会同步清理 `outputs` 以及各 demo 目录下的历史 `build` 目录
+
+### Release 1.3.0
+
+> C++ SDK / demo 相对于 1.1.0 的新增内容。
+
+#### 新增功能
+
+- **C++ SDK 预编译库升级至 1.3.0**：`depend/lib/{x86,arm}` 更新为 `librobot_sdk.so.1.3.0`，并同步保留 `librobot_sdk.so` 链接名，使用方仍可通过 `-lrobot_sdk` 或 CMake 目标链接
+- 调整部分日志打印
+
+### Release 1.1.0
 
 > C++ SDK / demo 相对于 0.4.2 的新增内容。
 
-## 新增功能
+#### 新增功能
 
 - **C++ SDK 预编译库升级至 1.1.0**：`depend/lib/{x86,arm}` 更新为 `librobot_sdk.so.1.1.0`，并同步保留 `librobot_sdk.so` 链接名，使用方仍可通过 `-lrobot_sdk` 或 CMake 目标链接
 - **OVD base_url 行为说明补充**：`eco_DetectObjects` / `eco_DetectObjectsSimple` 通过 `base_url` 指定 OVD 服务地址时，`yolo_label` 会复用该地址的 host 并切换到端口 `30005`
 
-## 接口变更
+#### 接口变更
 
 | 变更说明 |
 |---------|
 |http请求的bug fix|
-
-## 旧版本日志
 
 ### Release 0.4.2
 

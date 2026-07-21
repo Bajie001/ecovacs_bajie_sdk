@@ -42,6 +42,9 @@ def main() -> int:
     except DeliveryDemoError as exc:
         print(f"流程失败: {exc}")
         return 1
+    except Exception as exc:
+        print(f"sdk输出异常: {type(exc).__name__}: {exc}")
+        return 1
 
 
 if __name__ == "__main__":

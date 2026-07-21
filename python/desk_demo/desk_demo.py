@@ -38,7 +38,7 @@ def main() -> int:
     parser.add_argument(
         "--head-sweep-rad",
         default="",
-        help="逗号分隔的头部采样弧度，供 eco_vlm_suggest_angle（至少 2 个数）；默认内置六档",
+        help="逗号分隔的头部采样弧度，供 eco_vlm_suggest_angle（至少 2 个数）；默认 0.2,0.3,0.4",
     )
     parser.add_argument(
         "--memory-input",
