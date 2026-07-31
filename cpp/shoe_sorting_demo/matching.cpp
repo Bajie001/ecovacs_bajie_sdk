@@ -1,9 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
 #include "matching.h"
 
 #include <algorithm>
-#include <cmath>
 #include <iostream>
-#include <vector>
 
 #include <opencv2/core.hpp>
 #include <opencv2/imgcodecs.hpp>
@@ -81,10 +80,23 @@ static bool LongAxisXOY(const std::vector<double>& R,
 // ---- 特征提取 ----
 
 struct ShoeFeature {
-  bool has_pos{false};
-  double pos_x{0}, pos_y{0}, pos_z{0};
-  bool has_dir{false};
-  double dir_x{0}, dir_y{0};
+  ShoeFeature()
+      : has_pos(false),
+        pos_x(0),
+        pos_y(0),
+        pos_z(0),
+        has_dir(false),
+        dir_x(0),
+        dir_y(0),
+        embedding() {}
+
+  bool has_pos;
+  double pos_x;
+  double pos_y;
+  double pos_z;
+  bool has_dir;
+  double dir_x;
+  double dir_y;
   std::vector<float> embedding;
 };
 

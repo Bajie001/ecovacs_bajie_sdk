@@ -1,7 +1,3 @@
-[简体中文](README.md) | [English](README_EN.md)
-
-# 八界鞋履整理 Demo（C++）
-
 ## 一、路径：
 
 - Python：`python/shoe_sorting/`

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * @file robot_sdk.h
  * @brief C++ SDK 对外推荐总头文件：导出符号、数据结构、客户端、机器人技能、位置与放置服务。

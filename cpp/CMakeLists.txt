@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 cmake_minimum_required(VERSION 3.14)
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/robot_sdk_target.cmake")

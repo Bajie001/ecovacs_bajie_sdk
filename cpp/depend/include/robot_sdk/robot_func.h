@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 #ifndef ROBOT_SDK_ROBOT_FUNC_H_
 #define ROBOT_SDK_ROBOT_FUNC_H_
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 #----------------------------------------------------------------
 # Generated CMake target import file for configuration "Release".
 #----------------------------------------------------------------

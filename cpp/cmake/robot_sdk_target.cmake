@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # 统一的 demo 构建目标配置：
 # - 默认构建 x86，使用宿主机默认编译器
 # - 传 -DARCH=arm 时切换到 aarch64 交叉编译工具链

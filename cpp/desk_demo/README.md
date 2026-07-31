@@ -1,6 +1,4 @@
-[简体中文](README.md) | [English](README_EN.md)
-
-# 八界桌面整理 Demo（C++）
+八界一代demo-桌面整理
 一、路径：
 - Python：python/desk_demo/
 - C++：cpp/desk_demo/

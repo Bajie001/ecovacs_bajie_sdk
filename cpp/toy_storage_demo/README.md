@@ -1,5 +1,3 @@
-[简体中文](README.md) | [English](README_EN.md)
-
 # toy_storage_demo (C++ Demo)
 
 基于 `robot_sdk` 共享库的玩具收纳 C++ 示例，实现"搜索收纳筐、搜索玩具、抓取玩具并放入收纳筐"的闭环流程。

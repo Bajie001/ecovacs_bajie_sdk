@@ -1,5 +1,3 @@
-[简体中文](README.md) | [English](README_EN.md)
-
 # delivery_demo (C++ Demo)
 
 基于 `robot_sdk` 共享库的玩具配送 C++ 示例，实现"在地面搜索玩具、抓取后导航到桌子，并放到桌面"的流程。

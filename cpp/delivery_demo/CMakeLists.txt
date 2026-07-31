@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # 独立工程：只编译本演示源码，链接已构建的 librobot_sdk.so（不编译 SDK）
 #
 # 1) 准备 SDK 头文件和预编译库（默认使用 depend/lib/x86，arm 使用 depend/lib/arm）

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # 供 demo 独立演示使用：仅链接已构建的 librobot_sdk.so，不编译 SDK 源码。
 # 要求 CPP_SDK_ROOT 下存在 include/robot_sdk/*.h，并在 lib/<arch>/ 下提供 librobot_sdk.so。
 #

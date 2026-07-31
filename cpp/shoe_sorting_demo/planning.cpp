@@ -1,13 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
 #include "planning.h"
 
 #include <cmath>
 #include <iostream>
 #include <map>
-#include <stdexcept>
-#include <tuple>
-#include <vector>
 
-#include "pairing.h"
 #include "visualize.h"
 
 namespace shoe_sorting {
