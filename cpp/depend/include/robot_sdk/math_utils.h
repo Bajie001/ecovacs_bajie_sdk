@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
 #ifndef ROBOT_SDK_MATH_UTILS_H_
 #define ROBOT_SDK_MATH_UTILS_H_
 

@@ -1,7 +1,15 @@
-# Release 2.1.0
-无变化
+# Release v3.0.0
+
+- 当前 C++ SDK 交付版本为 **v3.0.0**，x86 与 ARM/aarch64 预编译库均为 `librobot_sdk.so.3.0.0`。
+- 动态库链接关系为 `librobot_sdk.so` → `librobot_sdk.so.3` → `librobot_sdk.so.3.0.0`，CMake 导入配置使用对应的库文件与 SONAME。
+- 同步更新主 README 与公开头文件中的当前版本说明。
 
 ## 旧版本日志
+
+以下记录保留当时的版本号。
+
+### Release 2.1.0
+无变化
 
 ### Release 1.5.0
 无变化

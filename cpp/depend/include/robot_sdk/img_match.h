@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
 #ifndef ROBOT_SDK_IMG_MATCH_H_
 #define ROBOT_SDK_IMG_MATCH_H_
 

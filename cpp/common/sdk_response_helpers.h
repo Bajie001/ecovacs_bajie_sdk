@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
 #ifndef DEMO_SDK_RESPONSE_HELPERS_H_
 #define DEMO_SDK_RESPONSE_HELPERS_H_
 

@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
 #ifndef ROBOT_SDK_ROBOT_FUNC_H_
 #define ROBOT_SDK_ROBOT_FUNC_H_
 
@@ -40,6 +39,8 @@ using SemanticMapManagerCallback =
     std::function<void(const ErrorCode&, const SemanticMapManagerNotifyData&)>;
 using ImageQueryCallback = std::function<void(const ErrorCode&, const ImageQueryNotifyData&)>;
 using GetPoseCallback = std::function<void(const ErrorCode&, const GetPoseNotifyData&)>;
+using GetArmCurrentPoseCallback =
+    std::function<void(const ErrorCode&, const GetArmCurrentPoseResult&)>;
 using SearchCallback = std::function<void(const ErrorCode&, const BoxData&)>;
 
 // --- 3.2 mission：导航类 ---
@@ -237,6 +238,28 @@ ROBOT_SDK_PUBLIC ErrorCode eco_RobotArmCtrl(
     int timeout_ms = kDefaultTaskCompletionTimeoutMs);
 ROBOT_SDK_PUBLIC ErrorCode eco_RobotArmCtrlAsync(
     const RobotArmCtrlData& data,
+    std::string& out_task_id,
+    RobotTaskCallback on_done,
+    int timeout_ms = kDefaultTaskCompletionTimeoutMs);
+
+/** 查询末端位姿（arm_get_current_pose）。仅成功时填充 result；失败时保持 result 不变。 */
+ROBOT_SDK_PUBLIC ErrorCode eco_GetArmCurrentPose(
+    const GetArmCurrentPoseData& data,
+    GetArmCurrentPoseResult& result,
+    int timeout_ms = kDefaultTaskCompletionTimeoutMs);
+/** 异步查询；失败回调中的结果为默认值，须先检查 ErrorCode。 */
+ROBOT_SDK_PUBLIC ErrorCode eco_GetArmCurrentPoseAsync(
+    const GetArmCurrentPoseData& data,
+    std::string& out_task_id,
+    GetArmCurrentPoseCallback on_done,
+    int timeout_ms = kDefaultTaskCompletionTimeoutMs);
+
+/** 移动末端（arm_move_to_pose）；object_pose.header.frame_id 必填。 */
+ROBOT_SDK_PUBLIC ErrorCode eco_ArmMoveToPose(
+    const ArmMoveToPoseData& data,
+    int timeout_ms = kDefaultTaskCompletionTimeoutMs);
+ROBOT_SDK_PUBLIC ErrorCode eco_ArmMoveToPoseAsync(
+    const ArmMoveToPoseData& data,
     std::string& out_task_id,
     RobotTaskCallback on_done,
     int timeout_ms = kDefaultTaskCompletionTimeoutMs);

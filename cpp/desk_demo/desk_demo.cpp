@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
 /**
  * 桌面整理场景演示 (C++ 版)
  *
@@ -13,9 +12,14 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cctype>
 #include <chrono>
 #include <csignal>
+#include <cstdlib>
+#include <ctime>
+#include <filesystem>
 #include <fstream>
+#include <functional>
 #include <iomanip>
 #include <iostream>
 #include <limits>
@@ -35,8 +39,7 @@ std::atomic<bool> g_interrupted{false};
 
 void signal_handler(int /*signal*/) {
   g_interrupted = true;
-  static const char kMsg[sizeof("\n接收到中断信号，正在退出...\n")] =
-      "\n接收到中断信号，正在退出...\n";
+  static const char kMsg[] = "\n接收到中断信号，正在退出...\n";
   [[maybe_unused]] ssize_t n = write(STDERR_FILENO, kMsg, sizeof(kMsg) - 1);
   (void)n;
 }
@@ -90,38 +93,20 @@ struct DeskConfig {
   static constexpr int kFixedImgW = 640;
   static constexpr int kFixedImgH = 400;
 
-  DeskConfig()
-      : area_name("书桌"),
-        area_id(),
-        user_input(),
-        stop_before_grab(false),
-        img_w(kFixedImgW),
-        img_h(kFixedImgH),
-        connect_timeout_sec(60.0f),
-        max_loops(3),
-        enable_vlm_head_angle_suggest(true),
-        head_sweep_angles_rad({0.2f, 0.3f, 0.4f}),
-        head_sweep_sleep_sec(0.3f),
-        vlm_suggest_angle_timeout_sec(150.0f),
-        sdk_max_attempts(3),
-        sdk_retry_delay_sec(0.35f),
-        memory_input(),
-        grab_items_path() {}
-
-  std::string area_name;
+  std::string area_name = "书桌";
   std::string area_id;
   std::string user_input;
-  bool stop_before_grab;
-  const int img_w;
-  const int img_h;
-  float connect_timeout_sec;
-  int max_loops;
-  bool enable_vlm_head_angle_suggest;
-  std::vector<float> head_sweep_angles_rad;
-  float head_sweep_sleep_sec;
-  float vlm_suggest_angle_timeout_sec;
-  int sdk_max_attempts;
-  float sdk_retry_delay_sec;
+  bool stop_before_grab = false;
+  const int img_w = kFixedImgW;
+  const int img_h = kFixedImgH;
+  float connect_timeout_sec = 60.0f;
+  int max_loops = 3;
+  bool enable_vlm_head_angle_suggest = true;
+  std::vector<float> head_sweep_angles_rad = {0.2f, 0.3f, 0.4f};
+  float head_sweep_sleep_sec = 0.3f;
+  float vlm_suggest_angle_timeout_sec = 150.0f;
+  int sdk_max_attempts = 3;
+  float sdk_retry_delay_sec = 0.35f;
   /** 用户侧仅记忆经验；可抓清单由 grab_items.md 自动前缀进 memory_input */
   std::string memory_input;
   std::string grab_items_path;
@@ -135,7 +120,7 @@ namespace utils {
 
 std::string new_task_id() {
   // 使用 uuidv4 风格的简单实现：8-4-4-4-12
-  static const char hex[17] = "0123456789abcdef";
+  static const char hex[] = "0123456789abcdef";
   std::random_device rd;
   std::mt19937 gen(rd());
   std::uniform_int_distribution<> dis(0, 15);
@@ -183,9 +168,7 @@ std::string json_escape(const std::string& s) {
 void write_json(const std::filesystem::path& path, const std::string& body) {
   ensure_dir(path.parent_path());
   std::ofstream ofs(path);
-  if (ofs) {
-    ofs.write(body.data(), static_cast<std::streamsize>(body.size()));
-  }
+  if (ofs) ofs << body;
 }
 
 std::string image_to_data_url(const robot_sdk::ImageMsg& img) {
@@ -217,7 +200,7 @@ std::string trim_ws(const std::string& s) {
 
 std::string perception_objects_to_json(const std::vector<robot_sdk::DeskIntentPerceptionObject>& objs) {
   std::ostringstream oss;
-  oss.put('[');
+  oss << '[';
   for (size_t i = 0; i < objs.size(); ++i) {
     if (i > 0) oss << ", ";
     const auto& o = objs[i];
@@ -228,20 +211,20 @@ std::string perception_objects_to_json(const std::vector<robot_sdk::DeskIntentPe
     }
     oss << "]}";
   }
-  oss.put(']');
+  oss << ']';
   return oss.str();
 }
 
 std::string bbox_id_map_to_json(const std::map<std::string, int>& mp) {
   std::ostringstream oss;
-  oss.put('{');
+  oss << '{';
   bool first = true;
   for (const auto& kv : mp) {
     if (!first) oss << ", ";
     first = false;
     oss << json_escape(kv.first) << ": " << kv.second;
   }
-  oss.put('}');
+  oss << '}';
   return oss.str();
 }
 
@@ -376,9 +359,9 @@ auto retry_run(Fn&& fn, const std::string& name, int max_attempts, double delay_
 
 template <typename Fn>
 void retry_run_void(Fn&& fn, const std::string& name, int max_attempts, double delay_sec) {
-  (void)retry_run(
+  retry_run(
       [&]() -> int {
-        (void)fn();
+        fn();
         return 0;
       },
       name, max_attempts, delay_sec);
@@ -443,19 +426,10 @@ bool image_query_retry(robot_sdk::CameraType camera_type, robot_sdk::ImageQueryN
 // ============================================================
 
 struct IntentStep {
-  IntentStep()
-      : step_id(0),
-        from_bbox(),
-        to_bbox(),
-        is_container(false),
-        reason(),
-        placement_type(),
-        container_name() {}
-
-  int step_id;
+  int step_id = 0;
   std::vector<int> from_bbox;
   std::vector<int> to_bbox;
-  bool is_container;
+  bool is_container = false;
   std::string reason;
   std::string placement_type;
   std::optional<std::string> container_name;
@@ -629,8 +603,6 @@ bool desk_intent_match(const robot_sdk::ImageMsg& arm_image,
 // ============================================================
 
 struct PerceptionOutcome {
-  PerceptionOutcome() : head_view(), perception_objects(), applied_head_angle_rad() {}
-
   robot_sdk::ImageQueryNotifyData head_view;
   std::vector<robot_sdk::DeskIntentPerceptionObject> perception_objects;
   std::optional<float> applied_head_angle_rad;
@@ -727,9 +699,8 @@ bool run_head_angle_suggest_pipeline(const std::vector<float>& angles_rad,
     return apply_fallback("suggest_failed", err);
   }
 
-  const double applied = std::max(0.0, std::min(1.3, suggested));
-  const float applied_rad = static_cast<float>(applied);
-  if (!robot_head_ctrl_retry(applied_rad, max_attempts, retry_delay_sec)) {
+  double applied = std::max(0.0, std::min(1.3, suggested));
+  if (!robot_head_ctrl_retry(static_cast<float>(applied), max_attempts, retry_delay_sec)) {
     std::cerr << ErrorTag(kErrHeadAngleFailed) << " 应用推荐头部角度失败" << std::endl;
     return apply_fallback("apply_suggested_failed");
   }
@@ -743,7 +714,7 @@ bool run_head_angle_suggest_pipeline(const std::vector<float>& angles_rad,
 
   if (sleep_sec > 0)
     std::this_thread::sleep_for(std::chrono::duration<double>(sleep_sec));
-  if (out_applied_rad) *out_applied_rad = applied_rad;
+  if (out_applied_rad) *out_applied_rad = static_cast<float>(applied);
   std::cout << "头部选角完成，当前应用角度: " << std::fixed << std::setprecision(4) << applied
             << " rad（推荐 raw=" << suggested << "）" << std::endl;
   return true;
@@ -1662,13 +1633,13 @@ int main(int argc, char* argv[]) {
     } else if (arg == "--stop-before-grab") {
       cfg.stop_before_grab = true;
     } else if (arg == "--connect-timeout-sec" && i + 1 < argc) {
-      cfg.connect_timeout_sec = std::strtof(argv[++i], nullptr);
+      cfg.connect_timeout_sec = static_cast<float>(std::atof(argv[++i]));
     } else if (arg == "--max-loops" && i + 1 < argc) {
       cfg.max_loops = std::max(1, std::atoi(argv[++i]));
     } else if (arg == "--no-head-angle-suggest") {
       cfg.enable_vlm_head_angle_suggest = false;
     } else if (arg == "--head-sweep-sleep" && i + 1 < argc) {
-      cfg.head_sweep_sleep_sec = std::strtof(argv[++i], nullptr);
+      cfg.head_sweep_sleep_sec = static_cast<float>(std::atof(argv[++i]));
     } else if (arg == "--memory-input" && i + 1 < argc) {
       cfg.memory_input = argv[++i];
     } else if (arg == "--grab-items-path" && i + 1 < argc) {
@@ -1699,15 +1670,15 @@ int main(int argc, char* argv[]) {
     ws_url = robot_sdk::eco_GetDefaultLinkUrl();
   }
 
-  (void)std::signal(SIGINT, signal_handler);
-  (void)std::signal(SIGTERM, signal_handler);
+  std::signal(SIGINT, signal_handler);
+  std::signal(SIGTERM, signal_handler);
 
   std::cout << "=== 桌面整理C++演示程序（robot_sdk 共享库） ===" << std::endl;
   std::cout << "连接地址: " << ws_url << std::endl;
   std::cout << "目标区域: " << cfg.area_name << std::endl;
   std::cout << "按 Ctrl+C 退出程序" << std::endl;
 
-  (void)SetEcoRobotHostFromLinkUrl(ws_url);
+  SetEcoRobotHostFromLinkUrl(ws_url);
 
   bool success = desk_workflow(ws_url, cfg, output_root);
 

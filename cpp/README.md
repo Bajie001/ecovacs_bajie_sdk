@@ -1,9 +1,9 @@
-[简体中文](README.md) | [English](README_EN.md)
-
 # 八界机器人 SDK 开发文档（C++）
 
+**中文** | [English](README_EN.md)
+
 - 本文档面向最终使用者，介绍如何获取并安装 `robot_sdk`（C++）、如何快速调用机器人能力，以及如何查看接口与字段说明。
-- 目前为 sdk 的 **1.5.0** 版本。
+- 目前为 SDK 的 **v3.0.0** 版本。
 - 建议开发者选用 ubuntu 系统 x86_64 的 PC 进行开发及调试，其余环境可自行配置，本文以 ubuntu 系统为例进行讲解。
 
 ---
@@ -89,6 +89,8 @@
         - 6.5.2 `eco_RobotHeadCtrl`
         - 6.5.3 `eco_RobotArmCtrl`
         - 6.5.4 `eco_RobotPoseCtrl`
+        - 6.5.5 `eco_GetArmCurrentPose`
+        - 6.5.6 `eco_ArmMoveToPose`
 
     - 6.6 任务暂停/恢复/取消
         - 6.6.1 `eco_StopAll`
@@ -223,8 +225,8 @@ sudo apt install -y libopencv-dev:arm64
 仓库默认已包含以下依赖（无需额外获取）：
 
 - 头文件：`depend/include/robot_sdk/*.h`
-- x86 动态库：`depend/lib/x86/librobot_sdk.so`（实际指向 `librobot_sdk.so.0.4.2`）
-- arm 动态库：`depend/lib/arm/librobot_sdk.so`（实际指向 `librobot_sdk.so.0.4.2`）
+- x86 动态库：`depend/lib/x86/librobot_sdk.so`（通过 `librobot_sdk.so.3` 指向 `librobot_sdk.so.3.0.0`）
+- arm 动态库：`depend/lib/arm/librobot_sdk.so`（通过 `librobot_sdk.so.3` 指向 `librobot_sdk.so.3.0.0`）
 
 ---
 
@@ -263,8 +265,8 @@ sudo apt install -y libopencv-dev:arm64
 |路径|用途|
 |---|---|
 |`depend/include/robot_sdk/`|SDK 公开头文件（`robot_sdk.h`、`robot_func.h`、`robot_info.h`、`ovd.h`、`types.h` 等）|
-|`depend/lib/x86/librobot_sdk.so`|x86 动态库（版本 0.4.2）|
-|`depend/lib/arm/librobot_sdk.so`|ARM/aarch64 动态库（版本 0.4.2）|
+|`depend/lib/x86/librobot_sdk.so`|x86 动态库（版本 v3.0.0）|
+|`depend/lib/arm/librobot_sdk.so`|ARM/aarch64 动态库（版本 v3.0.0）|
 |`delivery_demo/`|玩具递送场景 demo|
 |`desk_demo/`|桌面整理场景 demo|
 |`toy_storage_demo/`|玩具收纳场景 demo|
@@ -304,7 +306,9 @@ out/x86/toy_storage_demo
 out/x86/delivery_demo
 out/x86/desk_demo
 out/x86/shoe_sorting_demo
-out/x86/librobot_sdk.so.0
+out/x86/librobot_sdk.so
+out/x86/librobot_sdk.so.3
+out/x86/librobot_sdk.so.3.0.0
 ```
 
 `out/<arch>/` 整个目录可以作为自包含运行目录直接分发。
@@ -3112,6 +3116,142 @@ int main() {
 }
 ```
 
+#### 6.5.5 `eco_GetArmCurrentPose`
+
+**签名**（`robot_func.h`）：
+
+```C++
+ErrorCode eco_GetArmCurrentPose(
+    const GetArmCurrentPoseData& data,
+    GetArmCurrentPoseResult& result,
+    int timeout_ms = kDefaultTaskCompletionTimeoutMs);
+ErrorCode eco_GetArmCurrentPoseAsync(
+    const GetArmCurrentPoseData& data,
+    std::string& out_task_id,
+    GetArmCurrentPoseCallback on_done,
+    int timeout_ms = kDefaultTaskCompletionTimeoutMs);
+```
+
+**概述**：
+
+查询机械臂末端当前位姿（mission `arm_get_current_pose`）。`data.frame_id` 必填且非空，如 `"base_link"`。
+
+**字段**（请求 / 入参）：
+
+|名称|说明|
+|---|---|
+|`data.frame_id`|期望的位姿坐标系，如 `"base_link"`；不能为空。|
+|`result`|仅同步版本使用，成功时输出 `GetArmCurrentPoseResult`。|
+|`out_task_id`|仅异步版本使用，输出任务 ID。|
+|`on_done`|仅异步版本使用，回调 `const ErrorCode&` 和 `const GetArmCurrentPoseResult&`。|
+|`timeout_ms`|超时毫秒，默认 `kDefaultTaskCompletionTimeoutMs`（180000）；0 表示无限等待。|
+
+**返回值**：
+
+`ErrorCode`。同步版本仅成功时填充 `result`，失败时保持其原值；异步版本失败回调中的结果为默认值，使用前须先检查 `ErrorCode`。
+
+`GetArmCurrentPoseResult` 包含 `result`、`message` 和 `current_pose`。其中 `current_pose` 为 `PoseStamped`，坐标系在 `current_pose.header.frame_id`，位置和姿态分别在 `current_pose.pose.position`、`current_pose.pose.orientation`。
+
+**C++ 示例**：
+
+```C++
+#include <cstdlib>
+#include <iostream>
+#include <robot_sdk/robot_sdk.h>
+
+int main() {
+  setenv("ECO_ROBOT_HOST", "10.10.10.11", 1);
+  auto& client = robot_sdk::Client::GetInstance();
+  if (!client.Connect(robot_sdk::eco_GetDefaultLinkUrl())) return 1;
+
+  robot_sdk::GetArmCurrentPoseData data;
+  data.frame_id = "base_link";
+  robot_sdk::GetArmCurrentPoseResult current;
+  robot_sdk::ErrorCode ec = robot_sdk::eco_GetArmCurrentPose(data, current, 30000);
+  std::cout << "code=" << ec.code << ", msg=" << ec.msg << std::endl;
+  if (ec.code == 0) {
+    const auto& position = current.current_pose.pose.position;
+    std::cout << "result=" << current.result
+              << ", frame_id=" << current.current_pose.header.frame_id
+              << ", position=(" << position.x << ", " << position.y
+              << ", " << position.z << ")" << std::endl;
+  }
+
+  client.Disconnect();
+  return ec.code == 0 ? 0 : 1;
+}
+```
+
+#### 6.5.6 `eco_ArmMoveToPose`
+
+**签名**（`robot_func.h`）：
+
+```C++
+ErrorCode eco_ArmMoveToPose(
+    const ArmMoveToPoseData& data,
+    int timeout_ms = kDefaultTaskCompletionTimeoutMs);
+ErrorCode eco_ArmMoveToPoseAsync(
+    const ArmMoveToPoseData& data,
+    std::string& out_task_id,
+    RobotTaskCallback on_done,
+    int timeout_ms = kDefaultTaskCompletionTimeoutMs);
+```
+
+**概述**：
+
+移动机械臂末端到指定 6D 位姿（mission `arm_move_to_pose`）。`data.object_pose` 为单个位姿，`data.object_pose.header.frame_id` 必填且非空。
+
+**字段**（请求 / 入参）：
+
+|名称|说明|
+|---|---|
+|`data.object_pose`|目标位姿 `PoseStamped`，包含 `header` 和 `pose`。|
+|`data.object_pose.header.frame_id`|目标位姿所在坐标系，如 `"base_link"`；不能为空，须与位置和姿态同源。|
+|`data.object_pose.pose.position`|目标位置，包含 `x`、`y`、`z`。|
+|`data.object_pose.pose.orientation`|目标姿态四元数，包含 `x`、`y`、`z`、`w`。|
+|`out_task_id`|仅异步版本使用，输出任务 ID。|
+|`on_done`|仅异步版本使用，任务结束后回调 `ErrorCode`。|
+|`timeout_ms`|超时毫秒，默认 `kDefaultTaskCompletionTimeoutMs`（180000）；0 表示无限等待。|
+
+**返回值**：
+
+`ErrorCode`。
+
+**C++ 示例**：
+
+先获取末端当前位姿，成功后沿该坐标系的 z 轴小幅偏移再下发：
+
+```C++
+#include <cstdlib>
+#include <iostream>
+#include <robot_sdk/robot_sdk.h>
+
+int main() {
+  setenv("ECO_ROBOT_HOST", "10.10.10.11", 1);
+  auto& client = robot_sdk::Client::GetInstance();
+  if (!client.Connect(robot_sdk::eco_GetDefaultLinkUrl())) return 1;
+
+  robot_sdk::GetArmCurrentPoseData query;
+  query.frame_id = "base_link";
+  robot_sdk::GetArmCurrentPoseResult current;
+  robot_sdk::ErrorCode ec = robot_sdk::eco_GetArmCurrentPose(query, current, 30000);
+  if (ec.code != 0) {
+    std::cout << "code=" << ec.code << ", msg=" << ec.msg << std::endl;
+    client.Disconnect();
+    return 1;
+  }
+
+  robot_sdk::ArmMoveToPoseData data;
+  data.object_pose = current.current_pose;
+  data.object_pose.pose.position.z += 0.05f;
+  ec = robot_sdk::eco_ArmMoveToPose(data, 30000);
+  std::cout << "code=" << ec.code << ", msg=" << ec.msg << std::endl;
+
+  client.Disconnect();
+  return ec.code == 0 ? 0 : 1;
+}
+```
+
 ### 6.6 任务暂停 / 恢复 / 取消
 
 本节接口需要先 `Client::Connect(...)`。
@@ -3528,7 +3668,7 @@ error while loading shared libraries: librobot_sdk.so
 ```
 
 处理：
-- 确保 `out/<arch>/` 作为整体分发（含 `librobot_sdk.so.0`）。
+- 确保 `out/<arch>/` 作为整体分发（含 `librobot_sdk.so.3.0.0` 以及指向它的 `librobot_sdk.so.3`、`librobot_sdk.so` 软链接）。
 - 设置 `LD_LIBRARY_PATH`：
 
 ```Bash

@@ -1,10 +1,11 @@
-// SPDX-License-Identifier: Apache-2.0
 #include "speech.hpp"
 
 #include <robot_sdk/robot_sdk.h>
 
 #include <algorithm>
+#include <cctype>
 #include <iostream>
+#include <string>
 #include <thread>
 
 namespace speech {
@@ -12,9 +13,8 @@ namespace {
 
 constexpr bool kSpeechEnabled = false;
 
-bool not_space(unsigned char c) { return !std::isspace(c); }
-
 std::string trim_copy(std::string s) {
+  auto not_space = [](unsigned char c) { return !std::isspace(c); };
   s.erase(s.begin(), std::find_if(s.begin(), s.end(), not_space));
   s.erase(std::find_if(s.rbegin(), s.rend(), not_space).base(), s.end());
   return s;

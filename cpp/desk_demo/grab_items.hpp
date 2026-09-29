@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
 #pragma once
 
 #include <filesystem>
@@ -7,8 +6,8 @@
 
 namespace grab_items {
 
-inline const char kMarkerGrab[sizeof(u8"【可抓清单】")] = u8"【可抓清单】";
-inline const char kMarkerExperience[sizeof(u8"【记忆经验】")] = u8"【记忆经验】";
+inline const char kMarkerGrab[] = u8"【可抓清单】";
+inline const char kMarkerExperience[] = u8"【记忆经验】";
 
 /** 默认可抓清单（与 Python DEFAULT_GRAB_LIST 一致） */
 std::vector<std::string> default_grab_list();

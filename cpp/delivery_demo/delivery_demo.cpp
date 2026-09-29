@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
 /**
  * 玩具配送场景演示：将地面上的玩具抓取后放到桌子上
  *
@@ -12,6 +11,7 @@
 #include <chrono>
 #include <csignal>
 #include <atomic>
+#include <cstdlib>
 #include <iostream>
 #include <optional>
 #include <regex>
@@ -25,13 +25,11 @@ volatile std::sig_atomic_t g_connecting = 0;
 
 void signal_handler(int /*signal*/) {
   g_interrupted = true;
-  static const char kMsg[sizeof("\n接收到中断信号，正在退出...\n")] =
-      "\n接收到中断信号，正在退出...\n";
+  static const char kMsg[] = "\n接收到中断信号，正在退出...\n";
   [[maybe_unused]] ssize_t n = write(STDERR_FILENO, kMsg, sizeof(kMsg) - 1);
   (void)n;
   if (g_connecting) {
-    static const char kConnectingMsg[sizeof("连接尚未完成，强制退出程序。\n")] =
-        "连接尚未完成，强制退出程序。\n";
+    static const char kConnectingMsg[] = "连接尚未完成，强制退出程序。\n";
     [[maybe_unused]] ssize_t n2 =
         write(STDERR_FILENO, kConnectingMsg, sizeof(kConnectingMsg) - 1);
     (void)n2;
@@ -539,13 +537,13 @@ int main(int argc, char* argv[]) {
     table_area_name = argv[2];
   }
 
-  (void)std::signal(SIGINT, signal_handler);
-  (void)std::signal(SIGTERM, signal_handler);
+  std::signal(SIGINT, signal_handler);
+  std::signal(SIGTERM, signal_handler);
 
   std::cout << "=== 玩具配送演示（地面 → 桌面，robot_sdk） ===" << std::endl;
   std::cout << "连接地址: " << link_url << std::endl;
   std::cout << "桌子区域名: " << table_area_name << std::endl;
-  (void)SetEcoRobotHostFromLinkUrl(link_url);
+  SetEcoRobotHostFromLinkUrl(link_url);
   std::cout << "按 Ctrl+C 可中断" << std::endl;
 
   if (DeliveryDemo(link_url, table_area_name)) {

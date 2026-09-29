@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
 /**
  * 鞋子整理场景演示（匹配 Python `shoe_sorting_demo.py` 工作流与算法）
  *
@@ -13,14 +12,17 @@
 #include <atomic>
 #include <chrono>
 #include <csignal>
+#include <cstring>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <random>
 #include <sstream>
 #include <stdexcept>
+#include <string>
 #include <tuple>
 #include <unistd.h>
+#include <vector>
 
 #include "execution.h"
 #include "pairing.h"
@@ -43,6 +45,27 @@ static void Say(const std::string& text, bool no_voice = false) {
   std::cout << "[voice] " << text << std::endl;
   if (no_voice) return;
   robot_sdk::eco_Speech(text);
+}
+
+static std::vector<uint8_t> Base64Decode(const std::string& input) {
+  static constexpr char kChars[] =
+      "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  std::vector<uint8_t> result;
+  result.reserve(input.size() * 3 / 4);
+  int val = 0, bits = 0;
+  for (char c : input) {
+    if (c == '=') break;
+    const char* p = strchr(kChars, c);
+    if (!p) continue;
+    val = (val << 6) | static_cast<int>(p - kChars);
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      result.push_back(static_cast<uint8_t>(val >> bits));
+      val &= (1 << bits) - 1;
+    }
+  }
+  return result;
 }
 
 std::string ExtractHostFromLinkUrl(const std::string& link_url) {
@@ -317,9 +340,9 @@ int main(int argc, char* argv[]) {
     else if (a[0] != '-') link_url = a;
   }
 
-  (void)std::signal(SIGINT, signal_handler);
-  (void)std::signal(SIGTERM, signal_handler);
-  (void)SetAndroidHostFromLinkUrl(link_url);
+  std::signal(SIGINT, signal_handler);
+  std::signal(SIGTERM, signal_handler);
+  SetAndroidHostFromLinkUrl(link_url);
 
   std::cout << "=== 鞋子整理演示（C++）===" << std::endl;
   std::cout << "连接地址: " << link_url << std::endl;

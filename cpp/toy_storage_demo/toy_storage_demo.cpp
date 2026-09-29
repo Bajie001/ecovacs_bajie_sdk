@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
 /**
  * 玩具收纳场景演示
  *
@@ -7,10 +6,12 @@
  */
 #include <robot_sdk/robot_sdk.h>
 #include "../common/sdk_response_helpers.h"
+#include <cstdlib>
 #include <iostream>
 #include <optional>
 #include <regex>
 #include <thread>
+#include <chrono>
 #include <csignal>
 #include <atomic>
 #include <unistd.h>
@@ -22,13 +23,11 @@ volatile std::sig_atomic_t g_connecting = 0;
 
 void signal_handler(int /*signal*/) {
   g_interrupted = true;
-  static const char kMsg[sizeof("\n接收到中断信号，正在退出...\n")] =
-      "\n接收到中断信号，正在退出...\n";
+  static const char kMsg[] = "\n接收到中断信号，正在退出...\n";
   [[maybe_unused]] ssize_t n = write(STDERR_FILENO, kMsg, sizeof(kMsg) - 1);
   (void)n;
   if (g_connecting) {
-    static const char kConnectingMsg[sizeof("连接尚未完成，强制退出程序。\n")] =
-        "连接尚未完成，强制退出程序。\n";
+    static const char kConnectingMsg[] = "连接尚未完成，强制退出程序。\n";
     [[maybe_unused]] ssize_t n2 =
         write(STDERR_FILENO, kConnectingMsg, sizeof(kConnectingMsg) - 1);
     (void)n2;
@@ -566,12 +565,12 @@ int main(int argc, char* argv[]) {
     link_url = arg;
   }
 
-  (void)std::signal(SIGINT, signal_handler);
-  (void)std::signal(SIGTERM, signal_handler);
+  std::signal(SIGINT, signal_handler);
+  std::signal(SIGTERM, signal_handler);
 
   std::cout << "=== 玩具收纳C++演示程序（robot_sdk 共享库） ===" << std::endl;
   std::cout << "连接地址: " << link_url << std::endl;
-  (void)SetEcoRobotHostFromLinkUrl(link_url);
+  SetEcoRobotHostFromLinkUrl(link_url);
   std::cout << "按 Ctrl+C 退出程序" << std::endl;
 
   bool success = ToyStorageDemo(link_url);

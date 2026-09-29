@@ -1,9 +1,9 @@
-[简体中文](README.md) | [English](README_EN.md)
-
 # 八界机器人 SDK 小白入门旅程
 
-这是一套面向初学者的 Jupyter Notebook 教程，参考
-`python_sdk/out/八界机器人 SDK 开发文档（Python）v0.3.0.md` 编写。
+**中文** | [English](README_EN.md)
+
+这是一套面向初学者的 Jupyter Notebook 教程，适用于 SDK **v3.0.0**，参考
+[八界机器人 SDK 开发文档（Python）](../README.md) 编写。
 
 教程路线：
 

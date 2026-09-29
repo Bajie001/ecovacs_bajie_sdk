@@ -1,6 +1,6 @@
-[简体中文](README.md) | [English](README_EN.md)
-
 # delivery_demo (Python Demo)
+
+**中文** | [English](README_EN.md)
 
 Python 版本玩具配送示例，使用 `python_sdk` 的 `BajieRobot.eco_*` 接口实现"地面抓取玩具并配送到桌面放置"流程。
 

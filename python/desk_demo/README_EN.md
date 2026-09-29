@@ -1,31 +1,62 @@
-[简体中文](README.md) | [English](README_EN.md)
+# Desk Organization (Python Demo)
 
-# Desktop Organization Demo (Python)
+[中文](README.md) | **English** | [English documentation index](../../README_EN.md#english-documentation)
 
-This demo performs language-conditioned desktop organization through a closed perception-planning-action-evaluation loop.
+For SDK **v3.0.0**. See the [Python SDK reference](../README_EN.md).
+
+Python source: `python/desk_demo/`. The [C++ counterpart](../../cpp/desk_demo/README_EN.md) is in `cpp/desk_demo/`.
 
 ## Prerequisites
 
-- Deploy the code and SDK in the same environment.
-- Complete semantic mapping, keep battery level above 30%, undock the robot, and ensure stable networking.
-- Use lightweight, non-fragile objects and ensure the semantic area name exactly matches the map.
+- Deploy the demo and SDK together, either on the PC or on the robot's board.
+- Complete semantic mapping. Keep the battery above 30%, and ensure the robot is not charging.
+- When running from a PC, connect it to the same Wi-Fi network as the robot and use a stable connection.
+- Prepare small, graspable, inexpensive, non-fragile objects: dolls, an alarm clock, a thick marker, or a Rubik's cube. Background objects can be selected separately.
+- With Qwen models, a region such as `房间0的桌子1` may be rewritten with spaces as `房间 0的桌子 1`, which prevents region matching. Rename the furniture through the visual platform to a name without digits, such as `书桌` (desk), if this occurs.
+- To add other suitable objects, edit `grab_items.md` using the existing format, for example `["玩偶", "闹钟", "笔", "魔方"]` (doll, alarm clock, pen, Rubik's cube). Restart the robot after updating the list when the demo runs on the robot.
+
+## Parameters
+
+- `--ws-url`: use the robot IP shown at the bottom of its screen. For example, `http://192.168.1.107:17890` identifies robot IP `192.168.1.107`. Use `ws://192.168.1.107:9900/` from a PC and `ws://127.0.0.1:9900/` on the robot. Do not substitute the PC's own IP.
+- `--area-name`: the target name in the semantic map; it must match exactly.
+- `--user-input`: the organization instruction. The examples use `把玩偶放到日历前面` (put the doll in front of the calendar).
+
+Chinese map names and instructions are retained in the commands so they match the original demo environment.
 
 ## Run
 
+From the repository root, enter the module directory:
+
 ```bash
-cd python
-python3 -m desk_demo.desk_demo \
+cd python/desk_demo
+```
+
+From a PC, replacing the robot IP and semantic region as needed:
+
+```bash
+python3 desk_demo.py \
   --ws-url ws://192.168.1.107:9900/ \
-  --area-name "书桌" \
+  --area-name "房间0的桌子1" \
   --user-input "把玩偶放到日历前面"
 ```
 
-Use `ws://127.0.0.1:9900/` for onboard execution.
+On the robot, from the same module directory:
 
-## Closed-Loop Workflow
+```bash
+python3 desk_demo.py \
+  --ws-url ws://127.0.0.1:9900/ \
+  --area-name "房间0的桌子1" \
+  --user-input "把玩偶放到日历前面"
+```
 
-1. Relocalize, enter the ready posture, semantically navigate, and acquire an overview image.
-2. Use a vision-language model to parse the scene and generate manipulation steps from the user instruction.
-3. Estimate 6D object poses, align the wrist camera, perform cross-view association, grasp each target, and place it at the intended spatial relation.
-4. Re-perceive the desktop and evaluate task completion.
-5. Feed evaluation feedback into the next planning cycle when necessary, then finish safely.
+## Workflow
+
+1. Relocalize.
+2. Enter the preparation pose.
+3. Initial perception: navigate to the semantic target → raise the body → select a head angle → capture a head image → perceive desk objects.
+4. Repeat the organization loop:
+   - Plan `intent_steps` from the detected objects and user instruction; subsequent rounds also include the previous evaluation's `reason`.
+   - Execute: estimate 6D poses, then for each object aim the arm, capture an arm image, match its bounding box, pick, and place.
+   - Repeat the perception workflow.
+   - Evaluate the result. Stop on success; otherwise use the new perception result in the next planning/execution/evaluation round, up to the configured maximum.
+5. Enter the ending pose.

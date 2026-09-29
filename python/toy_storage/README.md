@@ -1,6 +1,6 @@
-[简体中文](README.md) | [English](README_EN.md)
-
 # toy_storage (Python Demo)
+
+**中文** | [English](README_EN.md)
 
 基于 `cpp/toy_storage_demo/toy_storage_demo.cpp` 的 Python 版本示例，使用 `python_sdk` 的 `BajieRobot.eco_*` 接口实现"玩具收纳"完整闭环。
 

@@ -1,3 +1,5 @@
+**中文** | [English](README_EN.md)
+
 八界一代demo-桌面整理
 一、路径：
 - Python：python/desk_demo/

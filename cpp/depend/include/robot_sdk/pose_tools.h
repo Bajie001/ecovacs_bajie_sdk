@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
 #ifndef ROBOT_SDK_POSE_TOOLS_H_
 #define ROBOT_SDK_POSE_TOOLS_H_
 

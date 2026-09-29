@@ -1,7 +1,7 @@
-// SPDX-License-Identifier: Apache-2.0
 #include "grab_items.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
@@ -84,33 +84,32 @@ std::string sanitize_utf8(const std::string& s) {
 
 std::string json_escape_item(const std::string& s) {
   std::ostringstream oss;
-  oss.put('"');
+  oss << '"';
   for (unsigned char c : s) {
     if (c == '"' || c == '\\') {
-      oss.put('\\');
-      oss.put(static_cast<char>(c));
+      oss << '\\' << static_cast<char>(c);
     } else {
-      oss.put(static_cast<char>(c));
+      oss << static_cast<char>(c);
     }
   }
-  oss.put('"');
+  oss << '"';
   return oss.str();
 }
 
 std::string grab_list_to_json_array(const std::vector<std::string>& items) {
   std::ostringstream oss;
-  oss.put('[');
+  oss << '[';
   for (size_t i = 0; i < items.size(); ++i) {
     if (i > 0) oss << ", ";
     oss << json_escape_item(items[i]);
   }
-  oss.put(']');
+  oss << ']';
   return oss.str();
 }
 
 std::vector<std::string> parse_json_string_array(const std::string& array_body) {
   std::vector<std::string> out;
-  enum class State { Outside = 0, InString, Escape };
+  enum class State { Outside, InString, Escape };
   State st = State::Outside;
   std::string cur;
   for (size_t i = 0; i < array_body.size(); ++i) {
@@ -188,8 +187,7 @@ std::string memory_input_with(const std::vector<std::string>& items,
   out << kMarkerGrab << grab_list_to_json_array(safe_items);
   const std::string exp = trim(sanitize_utf8(user_memory_experience));
   if (!exp.empty() && is_valid_utf8(exp)) {
-    out.put('\n');
-    out << kMarkerExperience << exp;
+    out << '\n' << kMarkerExperience << exp;
   }
   return out.str();
 }

@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0
 #ifndef ROBOT_SDK_TYPES_H_
 #define ROBOT_SDK_TYPES_H_
 
@@ -299,6 +298,23 @@ struct PoseStamped {
     Position position;
     Orientation orientation;
   } pose;
+};
+
+/** arm_get_current_pose：frame_id 必填且非空。 */
+struct GetArmCurrentPoseData {
+  std::string frame_id;
+};
+
+/** 查询成功结果；失败（包括 36869）时不解析服务端回退位姿。 */
+struct GetArmCurrentPoseResult {
+  uint32_t result{0};
+  std::string message;
+  PoseStamped current_pose;
+};
+
+/** arm_move_to_pose：单个带坐标系、时间戳的目标位姿。 */
+struct ArmMoveToPoseData {
+  PoseStamped object_pose;
 };
 
 /** accurate_grab 请求。 */

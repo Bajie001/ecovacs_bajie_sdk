@@ -1,80 +1,91 @@
 <div align="center">
 
-[简体中文](README.md) | **English**
+<img src="img/20260720-153905.png" alt="Bajie embodied intelligence robot" width="520">
 
-<img src="img/20260720-153905.png" alt="BAJIE Embodied AI Robot" width="520">
+# Bajie Embodied Intelligence Robot SDK
 
-# BAJIE Embodied AI Robot SDK
+[中文](README.md) | **English**
 
-**ECOVACS' First Full-Stack Open-Source Embodied AI Robot**
+**ECOVACS' first full-stack open-source embodied intelligence robot**
 
-An end-to-end development platform spanning the robotic hardware foundation, atomic embodied capabilities, and real-world applications, built for developers, universities, and research institutions.
+A complete platform for developers, universities, and research institutions, spanning robot hardware, fundamental embodied capabilities, and application scenarios.
 
-[Python SDK](python/README_EN.md) · [C++ SDK](cpp/README_EN.md) · [Getting Started](python/beginner_journey/README_EN.md) · [Application Demos](#application-demos) · [Release & License](#release--license)
+[Python SDK](python/README_EN.md) · [C++ SDK](cpp/README_EN.md) · [Beginner course](python/beginner_journey/README_EN.md) · [Demo scenarios](#demo-scenarios) · [English documentation](#english-documentation) · [Contributing](CONTRIBUTING.md) · [Release notes](#version-and-license)
 
 </div>
 
 ---
 
-## About BAJIE
+## About Bajie
 
-BAJIE is ECOVACS' full-stack open-source robotics platform for embodied AI development. It integrates a 6-DoF robotic arm, a two-finger adaptive gripper, a multimodal perception system, and a dual-RK3588 compute architecture, providing an end-to-end development stack from low-level system debugging and robot control to environmental perception and task orchestration.
+Bajie is ECOVACS' full-stack open-source robot platform for embodied intelligence developers. It combines a six-degree-of-freedom arm, a two-finger dexterous gripper, multimodal perception, and dual RK3588 SoCs. Its development interfaces cover low-level debugging, robot control, perception, and task orchestration.
 
-The software stack exposes comprehensive ROS 2 interfaces and dual-language SDKs for C++ and Python, with **45 atomic capabilities** spanning mapping and navigation, visual perception, object search, manipulator control, pick-and-place, speech interaction, and robot state management. The platform includes more than 2,800 lines of structured developer documentation, complete source code for application demos, a Gazebo simulation environment, RKNN model quantization tools, and Linux low-level debugging interfaces. Together, these resources accelerate algorithm validation, application development, and deployment on physical robots.
+The software provides ROS 2 interfaces and C++ / Python SDKs with **45 atomic capabilities**, covering mapping and navigation, vision, object search, arm control, picking and placing, speech, and robot-state management. This repository provides structured developer documentation and complete scenario source code. The platform also includes a Gazebo simulation environment, RKNN model-quantization tools, and Linux low-level debugging interfaces for algorithm validation, application development, and deployment on real robots.
 
-BAJIE is designed to lower the barrier to embodied AI development, foster an open technology ecosystem, and strengthen collaboration among industry, academia, and education. Our goal is to enable more developers to advance embodied intelligence and explore meaningful real-world applications.
+Bajie aims to make embodied intelligence development more accessible, support an open technical ecosystem, and connect education, research, and practical applications.
 
-## Platform Capabilities
+## Platform capabilities
 
-| Layer | Open Capabilities | Typical Use Cases |
+| Layer | Available capabilities | Typical uses |
 |:---|:---|:---|
-| Robotic hardware | 6-DoF arm, two-finger adaptive gripper, mobile base, dual RK3588 compute architecture | Mobile manipulation, on-device inference, hardware extension |
-| Multimodal perception | Head-mounted and wrist-mounted cameras, open-vocabulary detection, visual embedding matching, VLM-based scene understanding | Object detection, cross-view association, spatial reasoning |
-| Mobility and manipulation | Autonomous and semantic mapping, waypoint and semantic navigation, object search, precision grasping, multiple placement strategies | Closed-loop perceive-navigate-manipulate tasks |
-| Software interfaces | ROS 2, C++17 SDK, Python 3.10 SDK, Linux low-level debugging interfaces | Algorithm integration, task orchestration, system debugging |
-| Development toolchain | Gazebo simulation, RKNN model quantization tools, CLI-based API inspection | Simulation-based validation, model deployment, rapid integration testing |
-| Learning resources | 2,800+ lines of structured documentation, 10 Jupyter Notebook tutorials, complete demo source code | Robotics research, hands-on teaching, application prototyping |
+| Hardware | Six-DoF arm, two-finger dexterous gripper, mobile chassis, dual RK3588 SoCs | Mobile manipulation, on-device inference, custom development |
+| Multimodal perception | Head/arm cameras, open-vocabulary detection, image-feature matching, VLM scene understanding | Detection, cross-view matching, spatial understanding |
+| Mobility and manipulation | Automatic/semantic mapping, point/semantic navigation, object search, precise grasping, multiple placement strategies | Closed-loop observe–move–manipulate tasks |
+| Software interfaces | ROS 2, C++17 SDK, Python 3.10 SDK, Linux low-level debugging interfaces | Algorithm integration, application orchestration, system debugging |
+| Developer tools | Gazebo simulation, RKNN model quantization, CLI API inspection | Simulation, model deployment, integration testing |
+| Learning and examples | 2800+ lines of structured documentation, 10 introductory Notebook lessons, complete scenario source | Research experiments, teaching, application prototypes |
 
-## SDK Capability Matrix
+## SDK capability matrix
 
-The Python and C++ SDKs expose the same core robot capabilities while retaining idiomatic APIs for each language.
+The Python and C++ SDKs expose the same core robot capabilities through idiomatic interfaces for each language.
 
-| Domain | Representative Capabilities | Python | C++ |
+| Area | Representative capabilities | Python | C++ |
 |:---|:---|:---:|:---:|
-| Perception and reasoning | Open-vocabulary detection (OVD), visual embeddings and similarity, VLM-based perception/planning/evaluation | ✓ | ✓ |
-| Mapping and navigation | Autonomous mapping, semantic maps, base motion, waypoint/semantic navigation, autonomous docking and charging | ✓ | ✓ |
-| Imaging and pose estimation | Multi-camera image acquisition, 3D object pose estimation | ✓ | ✓ |
-| High-level skills | Person/object search, speech, active viewpoint control, precision grasping, view-conditioned/3D/container placement | ✓ | ✓ |
-| Whole-body control | Lift, head, arm mode, and whole-body posture control | ✓ | ✓ |
-| Mission management | Synchronous/asynchronous execution, pause, resume, and cancellation | ✓ | ✓ |
-| Robot telemetry | Battery level, localization, alarms, maps, semantic regions, and furniture metadata | ✓ | ✓ |
+| Perception and understanding | OVD, image embeddings and similarity, VLM perception/planning/evaluation | ✓ | ✓ |
+| Mapping and navigation | Automatic mapping, semantic maps, chassis movement, point/semantic navigation, recharging | ✓ | ✓ |
+| Images and poses | Multi-camera capture, object 3D pose estimation | ✓ | ✓ |
+| High-level tasks | Person/object search, speech, observation, precise grasping, view/3D/container placement | ✓ | ✓ |
+| Body control | Lift, head, arm modes, whole-body pose | ✓ | ✓ |
+| Task management | Synchronous/asynchronous tasks, pause, resume, cancel | ✓ | ✓ |
+| State queries | Battery, position, alarms, maps, semantic regions, furniture | ✓ | ✓ |
 
-For the complete API reference, request and response schemas, and error codes, see the [Python SDK Documentation](python/README_EN.md) and [C++ SDK Documentation](cpp/README_EN.md).
+See the [Python SDK guide](python/README_EN.md) and [C++ SDK guide](cpp/README_EN.md) for interfaces, request fields, return values, and error handling.
 
-## Quick Start
+## English documentation
+
+- [Project overview](README_EN.md)
+- [Python SDK: installation, CLI, and complete API reference](python/README_EN.md)
+- [C++ SDK: build, integration, and complete API reference](cpp/README_EN.md)
+- [Beginner Notebook course guide](python/beginner_journey/README_EN.md)
+- Desk organization: [Python](python/desk_demo/README_EN.md) · [C++](cpp/desk_demo/README_EN.md)
+- Toy storage: [Python](python/toy_storage/README_EN.md) · [C++](cpp/toy_storage_demo/README_EN.md)
+- Shoe organization: [Python](python/shoe_sorting/README_EN.md) · [C++](cpp/shoe_sorting_demo/README_EN.md)
+- Toy delivery: [Python](python/delivery_demo/README_EN.md) · [C++](cpp/delivery_demo/README_EN.md)
+
+## Quick start
 
 ### Requirements
 
-- Linux; Ubuntu x86_64 is recommended, while the onboard target is aarch64
-- Python 3.10 for the Python SDK
-- CMake 3.14+ and a C++17-compatible compiler for the C++ SDK
-- The development host and robot connected to the same network
-- A completed map for navigation tasks; a configured VLM API key in the robot management UI for VLM-powered capabilities
+- Linux; Ubuntu x86_64 is recommended for development, while the robot uses aarch64.
+- Python 3.10 for the Python SDK.
+- CMake 3.14+ and a C++17 compiler for the C++ SDK.
+- The development host and robot must be on the same network.
+- Complete mapping before navigation tasks. Configure a VLM API key on the robot's settings page before using VLM capabilities.
 
-The robot display shows a management URL such as `http://10.10.10.11:17890`; `10.10.10.11` is the robot's IP address. Use this address when running on a development PC. Use `127.0.0.1` when the application runs onboard the robot.
+The bottom of the robot screen shows an administration URL such as `http://10.10.10.11:17890`; `10.10.10.11` is the robot IP. Connect to that address from a PC, or use `127.0.0.1` for programs running on the robot itself.
 
 ### Python
 
-Install the wheel matching the target architecture:
+Install the repository wheel matching your execution platform:
 
 ```bash
 cd python
 python3 -m venv .venv
 source .venv/bin/activate
-python3 -m pip install ./bajie_sdk-2.1.0-cp310-cp310-linux_x86_64.whl
+python3 -m pip install ./bajie_sdk-3.0.0-cp310-cp310-linux_x86_64.whl
 ```
 
-Connect to the robot and query its state:
+Connect to the robot and inspect its state:
 
 ```python
 from bajie_sdk import BajieRobot
@@ -91,104 +102,115 @@ print("Alarms:", info.alarm)
 robot.Disconnect()
 ```
 
-Continue with the [Python Quick Start and API Reference](python/README_EN.md), or follow the [10-part interactive Jupyter Notebook course](python/beginner_journey/README_EN.md).
+Continue with the [Python quick start and full API reference](python/README_EN.md), or follow the [interactive Notebook course guide](python/beginner_journey/README_EN.md).
 
 ### C++
 
-The repository includes public headers and prebuilt libraries for x86_64 and aarch64:
+The repository includes public headers and prebuilt x86_64 and aarch64 libraries:
 
 ```bash
 cd cpp
 make build              # x86_64
-make build ARCH=arm     # aarch64 cross-compilation
+make build ARCH=arm     # Cross-compile for aarch64
 ```
 
-Build artifacts are written to `cpp/out/x86/` or `cpp/out/arm/`. Set the robot address before running a demo:
+Build outputs appear in `cpp/out/x86/` or `cpp/out/arm/`. Before running a demo, configure the robot address through the environment variable:
 
 ```bash
 export ECO_ROBOT_HOST=10.10.10.11
 ./out/x86/toy_storage_demo ws://10.10.10.11:9900/
 ```
 
-See the [C++ SDK Documentation](cpp/README_EN.md) for build dependencies, CMake integration, cross-compilation, and API examples.
+See the [C++ SDK guide](cpp/README_EN.md) for dependencies, CMake integration, cross-compilation, and API examples.
 
-## Application Demos
+## Demo scenarios
 
-This repository includes complete, runnable end-to-end application source code. Each demo implements a full task loop with perception, planning, execution, retry handling, and safe task finalization rather than demonstrating isolated API calls.
+The repository includes complete scenario implementations to read, modify, and run. Each workflow combines perception, planning, execution, retries, and safe cleanup.
 
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="img/jimeng-2026-04-01-7558-给这张图图片1增加蓝色特效，内容保持不变_副本.png" alt="Desktop Organization" width="100%"><br>
-      <strong>Desktop Organization</strong><br>
-      VLM-based scene perception, language-conditioned task planning, pick-and-place execution, and outcome evaluation<br>
+      <img src="img/jimeng-2026-04-01-7558-给这张图图片1增加蓝色特效，内容保持不变_副本.png" alt="Desk organization" width="100%"><br>
+      <strong>Desk organization</strong><br>
+      VLM perception, natural-language planning, pick and place, and result evaluation<br>
       <a href="python/desk_demo/README_EN.md">Python</a> · <a href="cpp/desk_demo/README_EN.md">C++</a>
     </td>
     <td width="50%" align="center">
-      <img src="img/jimeng-2026-04-01-1004-给这张图图片1增加蓝色特效，内容保持不变_副本.png" alt="Toy Storage" width="100%"><br>
-      <strong>Toy Storage</strong><br>
-      Object and container search, precision grasping, semantic placement, and multi-stage retry handling<br>
+      <img src="img/jimeng-2026-04-01-1004-给这张图图片1增加蓝色特效，内容保持不变_副本.png" alt="Toy storage" width="100%"><br>
+      <strong>Toy storage</strong><br>
+      Search for toys and baskets, grasp precisely, place semantically, and retry<br>
       <a href="python/toy_storage/README_EN.md">Python</a> · <a href="cpp/toy_storage_demo/README_EN.md">C++</a>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
-      <img src="img/jimeng-2026-04-01-5343-给这张图图片1增加蓝色特效，内容保持不变_副本.png" alt="Shoe Organization" width="100%"><br>
-      <strong>Shoe Organization</strong><br>
-      Shoe detection and pairing, cross-view association, pick-and-place planning, and orientation-aware placement<br>
+      <img src="img/jimeng-2026-04-01-5343-给这张图图片1增加蓝色特效，内容保持不变_副本.png" alt="Shoe organization" width="100%"><br>
+      <strong>Shoe organization</strong><br>
+      Detect and pair shoes, match across views, plan pick and place, and align orientation<br>
       <a href="python/shoe_sorting/README_EN.md">Python</a> · <a href="cpp/shoe_sorting_demo/README_EN.md">C++</a>
     </td>
     <td width="50%" align="center">
-      <img src="img/jimeng-2026-04-01-8084-给这张图图片1增加蓝色特效，内容保持不变_副本.png" alt="Toy Delivery and In-Home Assistance" width="100%"><br>
-      <strong>Toy Delivery</strong><br>
-      Object search, grasping, semantic navigation, and tabletop placement<br>
+      <img src="img/jimeng-2026-04-01-8084-给这张图图片1增加蓝色特效，内容保持不变_副本.png" alt="Toy delivery and daily assistance" width="100%"><br>
+      <strong>Toy delivery</strong><br>
+      Search, grasp, navigate semantically, and place on a tabletop<br>
       <a href="python/delivery_demo/README_EN.md">Python</a> · <a href="cpp/delivery_demo/README_EN.md">C++</a>
     </td>
   </tr>
 </table>
 
 <p align="center">
-  <img src="img/洗衣服_副本.jpg" alt="BAJIE in an in-home service scenario" width="48%">
+  <img src="img/洗衣服_副本.jpg" alt="Bajie robot in a daily assistance scenario" width="48%">
 </p>
 
-## Repository Layout
+## Repository structure
 
 ```text
-ecovacs_bajie_sdk/
+bajie_sdk/
 ├── python/
-│   ├── beginner_journey/   # Notebook course from connection to pick-and-place
-│   ├── desk_demo/          # Desktop organization
+│   ├── beginner_journey/   # Notebook course: connection through pick and place
+│   ├── desk_demo/          # Desk organization
 │   ├── delivery_demo/      # Toy delivery
 │   ├── shoe_sorting/       # Shoe organization
 │   ├── toy_storage/        # Toy storage
-│   └── bajie_sdk-*.whl     # Python SDK for x86_64 and aarch64
+│   └── bajie_sdk-3.0.0-*.whl  # x86_64 / aarch64 Python SDK
 ├── cpp/
-│   ├── depend/             # Public headers and prebuilt shared libraries
-│   ├── desk_demo/          # Desktop organization
+│   ├── depend/             # Public headers and prebuilt libraries
+│   ├── desk_demo/          # Desk organization
 │   ├── delivery_demo/      # Toy delivery
 │   ├── shoe_sorting_demo/  # Shoe organization
 │   └── toy_storage_demo/   # Toy storage
-├── img/                    # Product and application imagery
+├── img/                    # Project and scenario images
 ├── LICENSE
 └── NOTICE
 ```
 
-## Recommended Learning Path
+## Suggested learning path
 
-1. Follow the [beginner course](python/beginner_journey/README_EN.md) to prepare the environment and establish the first robot connection.
-2. Learn robot state and safety checks, image acquisition, open-vocabulary detection, and mobile-base navigation.
-3. Complete the minimal perceive-detect-localize-grasp-place closed loop.
-4. Study the demo closest to your target application and reuse its task orchestration, error handling, and retry strategies.
-5. Consult the complete SDK references and compose atomic capabilities into a custom embodied AI application.
+1. Follow the [beginner course guide](python/beginner_journey/README_EN.md) to install the environment and make your first connection.
+2. Learn state and safety checks, image capture, open-vocabulary detection, and navigation control.
+3. Complete the minimal observe–detect–localize–pick–place cycle.
+4. Study the complete demo closest to your application, reusing its orchestration, error handling, and retry strategies.
+5. Use the full SDK references to compose atomic capabilities into your own embodied application.
 
 > [!IMPORTANT]
-> Before commanding the manipulator, mobile base, or any pick-and-place task, ensure that the robot has sufficient battery power, is undocked, and has a clear operating area around both the arm and base. Keep the emergency stop accessible. Validate demos using lightweight, non-fragile, low-value objects.
+> Before moving the arm/chassis or executing pick-and-place tasks, ensure sufficient battery, leave the charging dock, clear people and obstacles from the operating area, and keep emergency-stop access available. Test demos with lightweight, non-fragile, inexpensive objects.
 
-## Release & License
+## Quality checks
 
-- Current repository release: `2.1.0`
-- Python release notes: [python/RELEASE_NOTE.md](python/RELEASE_NOTE.md)
-- C++ release notes: [cpp/RELEASE_NOTE.md](cpp/RELEASE_NOTE.md)
-- Licensed under the [Apache License 2.0](LICENSE); see [NOTICE](NOTICE) for third-party notices
+The repository uses Black for Python formatting, Ruff (or Pyflakes as a fallback) for static checks, and GCC with strict warnings for C++ examples:
 
-Issues, application requests, and improvement proposals are welcome. Contributions of new embodied AI demos, learning materials, and toolchain integrations are also encouraged.
+```bash
+python3 -m pip install -r requirements-dev.txt
+./scripts/check_quality.sh
+```
+
+The quality script also checks SPDX license identifiers, Python syntax, and all x86_64 C++ examples. Resolve warnings before contributing; see the [contribution guide](CONTRIBUTING.md) (Chinese).
+
+## Version and license
+
+- Current repository release: `v3.0.0`.
+- [Python release notes](python/RELEASE_NOTE.md) (Chinese).
+- [C++ release notes](cpp/RELEASE_NOTE.md) (Chinese).
+- Released under the [Apache License 2.0](LICENSE); see [NOTICE](NOTICE) for third-party notices.
+
+Use [Issues](https://atomgit.com/ecovacs-bajie/bajie_sdk/issues) to report problems or suggest scenarios and improvements. Contributions of embodied-task examples, teaching materials, and toolchain support are welcome. Read the [contribution guide](CONTRIBUTING.md) (Chinese) for issue reporting, validation, and pull-request requirements.

@@ -16,7 +16,7 @@ class DeskConfig:
     img_h: int = field(default=FIXED_IMG_H, init=False)
     connect_timeout_sec: float = 60.0
     max_loops: int = 3
-    # 头部相机：升高后先用 eco_vlm_suggest_angle 选俯仰角，再正式拍照（SDK v0.2.0 / eco_vlm_suggest_angle）
+    # 头部相机：升高后先用 eco_vlm_suggest_angle 选俯仰角，再正式拍照（SDK v3.0.0 / eco_vlm_suggest_angle）
     enable_vlm_head_angle_suggest: bool = True
     head_sweep_angles_rad: tuple[float, ...] = (0.2, 0.3, 0.4)
     head_sweep_sleep_sec: float = 0.3

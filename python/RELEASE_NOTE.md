@@ -1,3 +1,12 @@
+# Release v3.0.0
+
+## 版本与交付
+
+- Python SDK 文档统一为 **v3.0.0**，安装示例使用 Python 3.10 的 x86_64 与 aarch64 对应版本 wheel。
+- 同步更新安装说明、入门课程及其生成脚本、Notebook 检查点和示例代码中的 SDK 版本引用。
+
+以下为历史发布记录，保留当时的版本号。
+
 # Release 1.1.0
 
 ## 重大变更（Breaking Changes）

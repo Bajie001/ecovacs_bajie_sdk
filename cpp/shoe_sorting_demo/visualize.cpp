@@ -1,7 +1,8 @@
-// SPDX-License-Identifier: Apache-2.0
 #include "visualize.h"
 
 #include <cmath>
+#include <string>
+#include <vector>
 
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/imgproc.hpp>

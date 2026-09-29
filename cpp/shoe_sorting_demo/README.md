@@ -1,3 +1,5 @@
+**中文** | [English](README_EN.md)
+
 ## 一、路径：
 
 - Python：`python/shoe_sorting/`

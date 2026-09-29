@@ -1,16 +1,16 @@
 <div align="center">
 
-**简体中文** | [English](README_EN.md)
-
 <img src="img/20260720-153905.png" alt="八界具身智能机器人" width="520">
 
 # 八界具身智能机器人 SDK
+
+**中文** | [English](README_EN.md)
 
 **科沃斯首款全栈开源具身智能机器人**
 
 从机器人硬件基座、具身原子能力到场景应用，为开发者、高校与科研机构提供完整的具身智能开发能力。
 
-[Python SDK](python/README.md) · [C++ SDK](cpp/README.md) · [入门课程](python/beginner_journey/README.md) · [示例场景](#示例场景) · [更新日志](#版本与许可)
+[Python SDK](python/README.md) · [C++ SDK](cpp/README.md) · [入门课程](python/beginner_journey/README.md) · [英文文档索引](#english-documentation) · [示例场景](#示例场景) · [参与贡献](CONTRIBUTING.md) · [更新日志](#版本与许可)
 
 </div>
 
@@ -51,6 +51,17 @@ Python 与 C++ SDK 提供一致的核心机器人能力，并针对各自语言�
 
 完整接口、请求字段、返回值与错误码请参阅 [Python SDK 开发文档](python/README.md) 和 [C++ SDK 开发文档](cpp/README.md)。
 
+## English documentation
+
+- [Project overview](README_EN.md)
+- [Python SDK: installation, CLI, and complete API reference](python/README_EN.md)
+- [C++ SDK: build, integration, and complete API reference](cpp/README_EN.md)
+- [Beginner Notebook course guide](python/beginner_journey/README_EN.md)
+- Desk organization: [Python](python/desk_demo/README_EN.md) · [C++](cpp/desk_demo/README_EN.md)
+- Toy storage: [Python](python/toy_storage/README_EN.md) · [C++](cpp/toy_storage_demo/README_EN.md)
+- Shoe organization: [Python](python/shoe_sorting/README_EN.md) · [C++](cpp/shoe_sorting_demo/README_EN.md)
+- Toy delivery: [Python](python/delivery_demo/README_EN.md) · [C++](cpp/delivery_demo/README_EN.md)
+
 ## 快速开始
 
 ### 环境要求
@@ -71,7 +82,7 @@ Python 与 C++ SDK 提供一致的核心机器人能力，并针对各自语言�
 cd python
 python3 -m venv .venv
 source .venv/bin/activate
-python3 -m pip install ./bajie_sdk-2.1.0-cp310-cp310-linux_x86_64.whl
+python3 -m pip install ./bajie_sdk-3.0.0-cp310-cp310-linux_x86_64.whl
 ```
 
 连接机器人并读取状态：
@@ -154,14 +165,14 @@ export ECO_ROBOT_HOST=10.10.10.11
 ## 仓库结构
 
 ```text
-bajie_demo/
+bajie_sdk/
 ├── python/
 │   ├── beginner_journey/   # 从连接到抓放闭环的 Notebook 课程
 │   ├── desk_demo/          # 桌面整理
 │   ├── delivery_demo/      # 玩具递送
 │   ├── shoe_sorting/       # 鞋履整理
 │   ├── toy_storage/        # 玩具收纳
-│   └── bajie_sdk-*.whl     # x86_64 / aarch64 Python SDK
+│   └── bajie_sdk-3.0.0-*.whl  # x86_64 / aarch64 Python SDK
 ├── cpp/
 │   ├── depend/             # 公开头文件与预编译动态库
 │   ├── desk_demo/          # 桌面整理
@@ -184,11 +195,22 @@ bajie_demo/
 > [!IMPORTANT]
 > 运行机械臂、底盘或抓放任务前，请确保机器人电量充足、已离开充电座，机械臂和底盘周围无人员及障碍物，并预留急停操作空间。示例场景建议使用轻质、不易碎、低价值物品进行验证。
 
+## 质量检查
+
+仓库使用 Black 统一 Python 格式，使用 Ruff（或 Pyflakes 后备检查）发现静态问题，并通过 GCC 高告警级别构建检查 C++ 示例：
+
+```bash
+python3 -m pip install -r requirements-dev.txt
+./scripts/check_quality.sh
+```
+
+质量脚本同时校验 SPDX 许可证标识、Python 语法以及全部 x86_64 C++ 示例。贡献代码前请确保检查无告警通过，详细要求见 [贡献指南](CONTRIBUTING.md)。
+
 ## 版本与许可
 
-- 当前仓库交付包：`2.1.0`
+- 当前仓库交付包：`v3.0.0`
 - Python 更新记录：[python/RELEASE_NOTE.md](python/RELEASE_NOTE.md)
 - C++ 更新记录：[cpp/RELEASE_NOTE.md](cpp/RELEASE_NOTE.md)
 - 本项目基于 [Apache License 2.0](LICENSE) 开源，第三方声明见 [NOTICE](NOTICE)
 
-欢迎通过 Issue 提交问题、场景需求与改进建议，也欢迎贡献新的具身任务示例、教学内容和工具链适配。
+欢迎通过 [Issue](https://atomgit.com/ecovacs-bajie/bajie_sdk/issues) 提交问题、场景需求与改进建议，也欢迎贡献新的具身任务示例、教学内容和工具链适配。首次参与前请阅读 [贡献指南](CONTRIBUTING.md)，了解问题反馈、开发验证和 Pull Request 要求。

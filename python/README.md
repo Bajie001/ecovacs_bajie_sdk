@@ -1,6 +1,6 @@
-[简体中文](README.md) | [English](README_EN.md)
-
 # 八界机器人 SDK 开发文档（Python）
+
+**中文** | [English](README_EN.md)
 
 本文档面向最终使用者，介绍如何获取并安装 `bajie_sdk`、如何快速调用机器人能力，以及如何通过 CLI 查询接口与字段说明。
 
@@ -76,6 +76,8 @@
     - [5.5.2 `eco_setRobotHead`](#552-eco_setrobothead)
     - [5.5.3 `eco_setRobotArmMode`](#553-eco_setrobotarmmode)
     - [5.5.4 `eco_setRobotPose`](#554-eco_setrobotpose)
+    - [5.5.5 `eco_getArmCurrentPose`](#555-eco_getarmcurrentpose)
+    - [5.5.6 `eco_armMoveToPose`](#556-eco_armmovetopose)
   - [5.6 任务暂停/恢复/取消](#56-任务暂停--恢复--取消)
     - [5.6.1 `eco_cancelAllMissions`](#561-eco_cancelallmissions)
     - [5.6.2 `eco_missionControl`](#562-eco_missioncontrol)
@@ -111,7 +113,7 @@
 
 | 项目 | 说明 |
 |:---|:---|
-| 当前版本 | **0.4.2**（Python 3.10，`cp310`） |
+| 当前版本 | **v3.0.0**（Python 3.10，`cp310`） |
 | 命名 | 包名 `bajie-sdk`，导入名 `bajie_sdk`，类名 `BajieRobot` |
 | 默认机器人 IP | **`10.10.10.11`**（以屏幕底部 `http://10.10.10.11:17890` 显示的 IP 为准） |
 | 默认连接地址 | `ws://10.10.10.11:9900/` |
@@ -138,35 +140,35 @@
 **x86_64** 示例：
 
 ```bash
-python3 -m pip install ./bajie_sdk-*-cp310-cp310-linux_x86_64.whl
+python3 -m pip install ./bajie_sdk-3.0.0-cp310-cp310-linux_x86_64.whl
 ```
 
 **arm64（aarch64）** 示例（文件名以交付物为准，常见为 `linux_aarch64`）：
 
 ```bash
-python3 -m pip install ./bajie_sdk-*-cp310-cp310-linux_aarch64.whl
+python3 -m pip install ./bajie_sdk-3.0.0-cp310-cp310-linux_aarch64.whl
 ```
 
 `pip install` 会自动安装 `pyproject.toml` 中声明的依赖（如 `websocket-client`、`numpy`、`opencv-python` 等）。如需跳过依赖安装，加 `--no-deps` 参数：
 
 ```bash
-python3 -m pip install --no-deps ./bajie_sdk-*-cp310-cp310-linux_x86_64.whl
+python3 -m pip install --no-deps ./bajie_sdk-3.0.0-cp310-cp310-linux_x86_64.whl
 ```
 
 > **建议使用虚拟环境**（可避免依赖冲突）：
 > ```bash
 > python3 -m venv .venv
 > source .venv/bin/activate
-> pip install ./bajie_sdk-*-cp310-cp310-linux_x86_64.whl
+> pip install ./bajie_sdk-3.0.0-cp310-cp310-linux_x86_64.whl
 > ```
 
 ### 2.3 验证安装
 
 ```bash
-python3 -c "import bajie_sdk; print('ok', bajie_sdk.__name__)"
+python3 -c "import bajie_sdk; from importlib.metadata import version; print('ok', bajie_sdk.__name__, version('bajie-sdk'))"
 ```
 
-看到 `ok bajie_sdk` 表示安装成功。
+看到 `ok bajie_sdk 3.0.0` 表示 v3.0.0 安装成功。
 
 ### 2.4 配置命令行补全（可选）
 
@@ -232,6 +234,7 @@ robot.Disconnect()
 | PutWhere 示教放置 | `eco_put_where_summary` → `eco_place_in` |
 | 图像特征匹配 | `eco_build_embeddings` + `eco_calc_similarity` |
 | 语义地图查询 | `eco_robotFurniture` → `eco_manageSemanticMap(QUERY, fid)` → 增/删/改 |
+| 末端位姿微调 | `eco_getArmCurrentPose` → 偏移目标位姿 → `eco_armMoveToPose`（或 `eco_setRobotPose`）|
 
 ### 3.3 抓取/放置流程
 
@@ -1068,7 +1071,7 @@ def eco_put_where_summary(req: 'PutWhereSummaryRequest', *, timeout: 'float' = 3
 | `carrier` | 载体名称； |
 | `carrier_direct` | 载体朝向描述； |
 | `image` | 场景图 `numpy.ndarray`； |
-| `obj_image` | 目标图 `numpy.ndarray`； |
+| `obj_image` | 目标图 `numpy.ndarray`，同上； |
 | `placeholder` | 占位描述字符串； |
 | `summary` | 任务描述。 |
 
@@ -1137,7 +1140,7 @@ import time
 robot = BajieRobot("10.88.41.120", auto_connect=True)
 task_id = robot.eco_autoMapBuild(timeout_sec=120.0, on_task_done=lambda _: None)
 time.sleep(10)
-robot.eco_missionControl(Command.CANCEL, "eco_autoMapBuild", task_id)
+robot.eco_missionControl(Command.CANCEL, task_id)
 ```
 
 **CLI 示例**：
@@ -1453,7 +1456,7 @@ import time
 robot = BajieRobot("10.88.41.120", auto_connect=True)
 task_id = robot.eco_startRecharge(timeout_sec=300.0, on_task_done=lambda _: None)
 time.sleep(10)
-robot.eco_missionControl(Command.CANCEL, "eco_startRecharge", task_id)
+robot.eco_missionControl(Command.CANCEL, task_id)
 ```
 
 **CLI 示例**：
@@ -2134,24 +2137,116 @@ def eco_setRobotPose(object_pose: 'Sequence[PoseFrame]', *, timeout_sec: 'float'
 
 **概述**：
 
-机械臂 pose 控制。每项使用 `header.frame_id`、`position`、`orientation`。`header.frame_id` 建议使用相机坐标系（如 `arm_camera_depth_optical_frame`）。
+机械臂 pose 控制（mission `robot_pose_ctrl`）。每项使用 `header.frame_id`、`position`、`orientation`；`header.frame_id` 为该位姿所在坐标系（如 `base_link`，或设备约定的相机 frame），须与该位姿的 `position` / `orientation` 同源。
 
 **Python 示例**：
 
+先获取末端当前位姿，做小幅偏移后再下发：
+
 ```python
-from bajie_sdk import BajieRobot, PoseFrame, FrameHeader, Vec3f, Quatf
+from bajie_sdk import BajieRobot
 
 robot = BajieRobot("10.88.41.120", auto_connect=True)
-st = robot.eco_setRobotPose([
-    PoseFrame(header=FrameHeader(frame_id="arm_camera_color_optical_frame"),
-              position=Vec3f(0.3, 0.0, 0.5), orientation=Quatf()),
-])
+current = robot.eco_getArmCurrentPose("base_link")
+target = current.current_pose
+target.position.z += 0.05
+st = robot.eco_setRobotPose([target])
 ```
 
 **CLI 示例**：
 
 ```bash
-bajie_sdk run eco_setRobotPose --json '{"object_pose": [{"header": {"frame_id": "arm_camera_color_optical_frame"}, "position": {}, "orientation": {}}]}' -o st.json
+## 第1步：查询当前末端位姿
+bajie_sdk run eco_getArmCurrentPose --json '{"frame_id": "base_link"}' -o current.json
+## 第2步：按需修改 current.json 中的 position / orientation 后下发
+bajie_sdk run eco_setRobotPose --json '{"object_pose": [@(current.json).current_pose]}' -o st.json
+```
+
+#### 5.5.5 `eco_getArmCurrentPose`
+
+**签名**（`bajie_robot.py`）：
+
+```python
+def eco_getArmCurrentPose(frame_id: 'str', *, timeout_sec: 'float' = 30.0, on_task_done: 'Optional[Callable[[GetArmCurrentPoseResult], None]]' = None) -> 'Union[GetArmCurrentPoseResult, str]'
+```
+
+**概述**：
+
+查询机械臂末端当前位姿（mission `arm_get_current_pose`）。`frame_id` 必填且非空，如 `"base_link"`。
+
+**字段**（请求 / 入参）：
+
+| 名称 | 说明 |
+|:---|:---|
+| `frame_id` | 期望的位姿坐标系，如 `"base_link"`；不能为空。 |
+| `timeout_sec` | 等待 `finish` 的最长秒数。 |
+| `on_task_done` | 若给定，在任务结束时触发回调（不阻塞至 finish），本方法立即返回 `task_id`。 |
+
+**返回值**：
+
+未传 `on_task_done` 时返回 `GetArmCurrentPoseResult`（`result`、`message`、`current_pose`，另含 mission 级 `task_id` / `error_info`）；传入时返回 `task_id`。
+
+**Python 示例**：
+
+```python
+from bajie_sdk import BajieRobot
+
+robot = BajieRobot("10.88.41.120", auto_connect=True)
+current = robot.eco_getArmCurrentPose("base_link")
+print(current.result, current.current_pose.position)
+```
+
+**CLI 示例**：
+
+```bash
+bajie_sdk run eco_getArmCurrentPose --json '{"frame_id": "base_link"}' -o current.json
+```
+
+#### 5.5.6 `eco_armMoveToPose`
+
+**签名**（`bajie_robot.py`）：
+
+```python
+def eco_armMoveToPose(object_pose: 'PoseFrame', *, timeout_sec: 'float' = 30.0, on_task_done: 'Optional[Callable[[MissionStatus], None]]' = None) -> 'Union[MissionStatus, str]'
+```
+
+**概述**：
+
+移动机械臂末端到指定 6D 位姿（mission `arm_move_to_pose`）。`object_pose.header.frame_id` 必填且非空。
+
+**字段**（请求 / 入参）：
+
+| 名称 | 说明 |
+|:---|:---|
+| `object_pose` | 目标位姿 `PoseFrame`；`header.frame_id` 必填且非空。 |
+| `timeout_sec` | 等待 `finish` 的最长秒数。 |
+| `on_task_done` | 若给定，在任务结束时触发回调（不阻塞至 finish），本方法立即返回 `task_id`。 |
+
+**返回值**：
+
+未传 `on_task_done` 时返回 `MissionStatus`；传入时返回 `task_id`。
+
+**Python 示例**：
+
+获取末端当前位姿，小幅移动一点后再下发：
+
+```python
+from bajie_sdk import BajieRobot
+
+robot = BajieRobot("10.88.41.120", auto_connect=True)
+current = robot.eco_getArmCurrentPose("base_link")
+target = current.current_pose
+target.position.z += 0.05
+st = robot.eco_armMoveToPose(target)
+```
+
+**CLI 示例**：
+
+```bash
+## 第1步：查询当前末端位姿
+bajie_sdk run eco_getArmCurrentPose --json '{"frame_id": "base_link"}' -o current.json
+## 第2步：按需修改 current.json 中的 position / orientation 后下发
+bajie_sdk run eco_armMoveToPose --json '{"object_pose": @(current.json).current_pose}' -o st.json
 ```
 
 ### 5.6 任务暂停 / 恢复 / 取消
@@ -2195,7 +2290,7 @@ def eco_missionControl(cmd: 'Command', task_id: 'str', *, timeout_sec: 'float' =
 
 统一 mission 控制：暂停、恢复或取消。
 
-> SDK 0.3.0 起返回类型从 `bool` 升级为 `MissionStatus`，包含错误码和版本信息。
+> SDK v3.0.0 返回类型为 `MissionStatus`，包含错误码和版本信息。
 
 **字段**（请求 / 入参）：
 
@@ -2442,7 +2537,7 @@ robot.eco_missionControl(Command.CANCEL, task_id)
 |:---|:---|
 | `pip install bajie-sdk` 找不到包 | PyPI 无公开包，请用 `.whl` 文件安装（见 §2.2） |
 | 安装后 `import bajie_sdk` 失败 | 确认使用的 `python3` 与安装时一致；wheel 与平台/Python 版本需匹配 |
-| pip 安装依赖下载困难 | 使用 `pip install --no-deps ./bajie_sdk-*.whl` 跳过依赖安装 |
+| pip 安装依赖下载困难 | 在 §2.2 中对应架构的 v3.0.0 wheel 安装命令后添加 `--no-deps` 跳过依赖安装 |
 | `PYTHONPATH` 问题（可编辑安装） | 在 `python_ws_sdk` 目录执行 `export PYTHONPATH=.` 或 `pip install -e .` |
 
 ### 7.7 常用错误码速查
