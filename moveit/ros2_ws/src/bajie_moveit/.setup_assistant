@@ -1,0 +1,10 @@
+moveit_setup_assistant_config:
+  URDF:
+    package: bajie_robot
+    relative_path: urdf/bajie_robot.urdf.xacro
+  SRDF:
+    relative_path: config/bajie_robot.srdf
+  CONFIG:
+    author_name: Hao Liu
+    author_email: noreply@example.com
+    generated_timestamp: 0

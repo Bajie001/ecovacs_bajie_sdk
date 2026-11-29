@@ -51,6 +51,21 @@ The Python and C++ SDKs expose the same core robot capabilities through idiomati
 
 See the [Python SDK guide](python/README_EN.md) and [C++ SDK guide](cpp/README_EN.md) for interfaces, request fields, return values, and error handling.
 
+## MoveIt 2 arm xyz control (real-robot validated)
+
+The new [`moveit/`](moveit/README.md) directory contains the MoveIt work as a standalone, buildable ROS 2 workspace:
+
+- `moveit/ros2_ws/src/bajie_moveit`: MoveIt 2 configuration, `move_xyz` planner CLI, `execute_plan` real-robot executor, `robot_state` capture, fake controller, launch/RViz.
+- `moveit/ros2_ws/src/bajie_robot`: copy of the official URDF/mesh package, so the workspace is self-contained.
+- `moveit/docs/`: `base_footprint` / `base_link` diagram, real-robot procedure, validation log.
+- `moveit/AGENTS.md`: agent collaboration rules, findings, and append-only validation records.
+
+Validated on the real robot: `/arm_controller/follow_joint_trajectory` executes
+MoveIt plans; fingertip targets `(0.6,0.6,0.6)` and `(0.5,0.4,0.3)` were reached
+with ≈1 mm error. Start here: [`moveit/README.md`](moveit/README.md).
+
+> Read [`moveit/AGENTS.md`](moveit/AGENTS.md) before real-robot motion. The arm controller requires `RMW_IMPLEMENTATION=rmw_cyclonedds_cpp`.
+
 ## English documentation
 
 - [Project overview](README_EN.md)
@@ -179,6 +194,7 @@ bajie_sdk/
 │   ├── delivery_demo/      # Toy delivery
 │   ├── shoe_sorting_demo/  # Shoe organization
 │   └── toy_storage_demo/   # Toy storage
+├── moveit/                 # MoveIt 2 xyz control, real-robot execution, docs
 ├── img/                    # Project and scenario images
 ├── LICENSE
 └── NOTICE

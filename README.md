@@ -51,6 +51,19 @@ Python 与 C++ SDK 提供一致的核心机器人能力，并针对各自语言�
 
 完整接口、请求字段、返回值与错误码请参阅 [Python SDK 开发文档](python/README.md) 和 [C++ SDK 开发文档](cpp/README.md)。
 
+## MoveIt 2 机械臂 xyz 控制（真机已验证）
+
+新增的 [`moveit/`](moveit/README.md) 目录把当前 MoveIt 工作整理为独立、可构建的 ROS 2 工作区：
+
+- `moveit/ros2_ws/src/bajie_moveit`：MoveIt 2 配置、`move_xyz` 规划 CLI、`execute_plan` 真机执行器、`robot_state` 状态采集、fake controller、launch/RViz。
+- `moveit/ros2_ws/src/bajie_robot`：官方 URDF/网格包副本，工作区自包含。
+- `moveit/docs/`：`base_footprint` / `base_link` 示意图、真机执行流程、验证记录。
+- `moveit/AGENTS.md`：agent 协同规则、重要发现和追加式验证记录。
+
+已验证：真机 `/arm_controller/follow_joint_trajectory` 执行成功；指尖目标 `(0.6,0.6,0.6)`、`(0.5,0.4,0.3)` 误差约 1 mm。入口：[`moveit/README.md`](moveit/README.md)。
+
+> 真机执行前请阅读 [`moveit/AGENTS.md`](moveit/AGENTS.md) 的安全规则；真机控制器需 `RMW_IMPLEMENTATION=rmw_cyclonedds_cpp`。
+
 ## English documentation
 
 - [Project overview](README_EN.md)
@@ -179,6 +192,7 @@ bajie_sdk/
 │   ├── delivery_demo/      # 玩具递送
 │   ├── shoe_sorting_demo/  # 鞋履整理
 │   └── toy_storage_demo/   # 玩具收纳
+├── moveit/                 # MoveIt 2 xyz 控制、真机执行与文档
 ├── img/                    # 项目与场景图片
 ├── LICENSE
 └── NOTICE

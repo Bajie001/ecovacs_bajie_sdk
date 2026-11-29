@@ -1,0 +1,28 @@
+# MoveIt trajectory execution.
+#
+# Default: send the planned arm trajectory to /arm_controller/follow_joint_trajectory.
+# Change controller_names / action_ns to match the action server on your robot or
+# Isaac Sim bridge. For plan-only usage this file is not used.
+trajectory_execution:
+  allowed_execution_duration_scaling: 1.5
+  allowed_goal_duration_margin: 0.5
+  allowed_start_tolerance: 0.05
+  trajectory_duration_monitoring: true
+
+moveit_controller_manager: moveit_simple_controller_manager/MoveItSimpleControllerManager
+
+moveit_simple_controller_manager:
+  controller_names:
+    - arm_controller
+
+  arm_controller:
+    action_ns: follow_joint_trajectory
+    type: FollowJointTrajectory
+    default: true
+    joints:
+      - joint1
+      - joint2
+      - joint3
+      - joint4
+      - joint5
+      - joint6

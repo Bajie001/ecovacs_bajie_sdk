@@ -1,0 +1,30 @@
+FROM ros:humble
+
+RUN sed -i \
+      -e 's@http://packages.ros.org/ros2/ubuntu@https://mirrors.tuna.tsinghua.edu.cn/ros2/ubuntu@g' \
+      -e 's@^Types: deb deb-src@Types: deb@g' \
+      /etc/apt/sources.list.d/ros2.sources \
+ && sed -i \
+      -e 's@http://archive.ubuntu.com/ubuntu@https://mirrors.tuna.tsinghua.edu.cn/ubuntu@g' \
+      -e 's@http://security.ubuntu.com/ubuntu@https://mirrors.tuna.tsinghua.edu.cn/ubuntu@g' \
+      /etc/apt/sources.list \
+ && apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      ros-humble-rviz2 \
+      ros-humble-xacro \
+      ros-humble-urdf \
+      ros-humble-joint-state-publisher \
+      ros-humble-joint-state-publisher-gui \
+      ros-humble-robot-state-publisher \
+      ros-humble-tf2-tools \
+      ros-humble-ros2launch \
+      ros-humble-launch-param-builder \
+      ros-humble-moveit \
+      ros-humble-moveit-py \
+      ros-humble-moveit-configs-utils \
+      ros-humble-moveit-kinematics \
+      ros-humble-moveit-planners-ompl \
+      ros-humble-moveit-ros-move-group \
+      ros-humble-moveit-ros-visualization \
+      ros-humble-moveit-simple-controller-manager \
+ && rm -rf /var/lib/apt/lists/*

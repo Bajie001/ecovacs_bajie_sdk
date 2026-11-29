@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#333"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#2471a3"/>
+    </marker>
+    <style>
+      .title { font-family: sans-serif; font-size: 22px; font-weight: bold; fill: #222; }
+      .sub { font-family: sans-serif; font-size: 14px; fill: #555; }
+      .label { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .small { font-family: sans-serif; font-size: 12px; fill: #555; }
+      .axis { font-family: sans-serif; font-size: 17px; font-weight: bold; fill: #333; }
+      .chassis { fill: #d5dbdb; stroke: #2c3e50; stroke-width: 2; }
+      .wheel { fill: #2c3e50; }
+      .orig { fill: #c0392b; }
+      .target { fill: #2471a3; }
+      .leader { stroke: #7f8c8d; stroke-width: 1.2; }
+      .reach { fill: none; stroke: #aab7b8; stroke-width: 2; stroke-dasharray: 5 6; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="760" fill="#ffffff"/>
+
+  <!-- ================= TOP VIEW ================= -->
+  <text x="40" y="40" class="title">TOP VIEW — base_footprint / base_link (x-y)</text>
+  <text x="40" y="66" class="sub">x forward (up), y left (left), z up. Units: metres.</text>
+
+  <circle cx="300" cy="380" r="298" class="reach"/>
+  <text x="40" y="720" class="small">dashed circle: approximate arm reach from the wheel-axle origin (~0.85 m)</text>
+
+  <!-- chassis -->
+  <rect x="237" y="336" width="126" height="101" rx="6" class="chassis"/>
+  <rect x="286" y="362" width="28" height="16" rx="4" class="wheel"/>
+  <rect x="286" y="382" width="28" height="16" rx="4" class="wheel"/>
+
+  <!-- axle line -->
+  <line x1="225" y1="380" x2="380" y2="380" class="leader" stroke-dasharray="4 4"/>
+
+  <!-- origin -->
+  <circle cx="300" cy="380" r="7" class="orig"/>
+  <line x1="307" y1="373" x2="390" y2="320" class="leader"/>
+  <text x="398" y="316" class="label" fill="#c0392b">origin: base_footprint / base_link</text>
+  <text x="398" y="334" class="small">x = 0, y = 0 (drive-wheel axle centre)</text>
+
+  <!-- axle / wheels / chassis centre labels -->
+  <line x1="300" y1="380" x2="390" y2="380" class="leader"/>
+  <text x="398" y="384" class="small">drive-wheel axle (x = 0); wheels y = ±0.1575</text>
+  <circle cx="300" cy="386.5" r="4" fill="#7f8c8d"/>
+  <line x1="300" y1="386.5" x2="390" y2="430" class="leader"/>
+  <text x="398" y="434" class="small">chassis geometric centre: x ≈ -1.85 cm, y = 0</text>
+
+  <!-- axes -->
+  <line x1="300" y1="380" x2="300" y2="270" stroke="#333" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="310" y="282" class="axis">x</text>
+  <line x1="300" y1="380" x2="190" y2="380" stroke="#333" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="168" y="386" class="axis">y</text>
+
+  <!-- target -->
+  <circle cx="90" cy="170" r="8" class="target"/>
+  <line x1="90" y1="170" x2="300" y2="380" class="leader" stroke="#2471a3" stroke-dasharray="3 4"/>
+  <text x="110" y="150" class="label" fill="#2471a3">target (0.6, 0.6) in base_footprint</text>
+  <text x="110" y="168" class="small">x = 0.6 m forward, y = 0.6 m left</text>
+  <text x="120" y="260" class="small" fill="#2471a3">≈ 0.85 m from origin</text>
+
+  <!-- ================= SIDE VIEW ================= -->
+  <text x="650" y="40" class="title">SIDE VIEW — x-z</text>
+  <text x="650" y="66" class="sub">x forward (right), z up (up). y is not shown (target y = 0.6 m).</text>
+
+  <!-- ground -->
+  <line x1="620" y1="620" x2="1160" y2="620" stroke="#2c3e50" stroke-width="3"/>
+  <text x="620" y="650" class="small">ground / floor</text>
+
+  <!-- base_footprint -->
+  <circle cx="720" cy="620" r="7" class="orig"/>
+  <line x1="720" y1="620" x2="760" y2="690" class="leader"/>
+  <text x="768" y="694" class="label" fill="#c0392b">base_footprint: z = 0 (ground projection)</text>
+
+  <!-- base_link -->
+  <circle cx="720" cy="595.5" r="6" class="orig"/>
+  <line x1="720" y1="620" x2="720" y2="595.5" stroke="#c0392b" stroke-width="2"/>
+  <line x1="726" y1="595.5" x2="780" y2="550" class="leader"/>
+  <text x="788" y="546" class="label" fill="#c0392b">base_link: z = +0.07 m (wheel-axle height)</text>
+
+  <!-- wheel -->
+  <circle cx="720" cy="595.5" r="24.5" fill="none" stroke="#2c3e50" stroke-width="4"/>
+  <line x1="695.5" y1="595.5" x2="744.5" y2="595.5" stroke="#2c3e50" stroke-width="2"/>
+  <text x="750" y="612" class="small">wheel r ≈ 0.07 m</text>
+
+  <!-- arm column / base -->
+  <line x1="700" y1="595.5" x2="700" y2="273" stroke="#7f8c8d" stroke-width="10"/>
+  <text x="610" y="263" class="label">arm_base_link: z ≈ 0.99 m (base_footprint)</text>
+  <text x="610" y="281" class="small">0.92 m above base_link; lift at 0.44 m</text>
+
+  <!-- target -->
+  <circle cx="930" cy="410" r="8" class="target"/>
+  <line x1="700" y1="273" x2="930" y2="410" stroke="#2471a3" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrowBlue)"/>
+  <text x="945" y="405" class="label" fill="#2471a3">target (x = 0.6, z = 0.6)</text>
+  <circle cx="928" cy="407" r="4" class="orig"/>
+  <text x="945" y="428" class="small">objects_link: z ≈ 0.608 m</text>
+  <text x="760" y="315" class="small" fill="#2471a3">planned arm direction</text>
+
+  <!-- axes -->
+  <line x1="720" y1="620" x2="820" y2="620" stroke="#333" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="826" y="626" class="axis">x</text>
+  <line x1="720" y1="620" x2="720" y2="520" stroke="#333" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="730" y="532" class="axis">z</text>
+
+  <!-- summary note -->
+  <text x="620" y="728" class="sub" fill="#c0392b">base_footprint x/y = base_link x/y = drive-wheel axle centre;</text>
+  <text x="620" y="748" class="sub" fill="#c0392b">the chassis geometric centre is ~1.85 cm behind (-x), y = 0.</text>
+</svg>

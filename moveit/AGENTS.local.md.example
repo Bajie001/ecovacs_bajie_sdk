@@ -1,0 +1,16 @@
+# Local-only robot details — copy to AGENTS.local.md (gitignored)
+
+ROBOT_IP=<ROBOT_IP>
+SSH_PORT=<SSH_PORT>
+ROBOT_USER=<ROBOT_USER>
+SSH_KEY=~/.ssh/<key>
+
+# Last known state (for hand-off context only; always re-read before planning)
+CURRENT_JOINTS="<joint1> <joint2> <joint3> <joint4> <joint5> <joint6>"
+LIFT_JOINT=<lift_joint>
+FINGER_JOINT=<arm_finger_joint1>
+
+# Notes
+# - Robot uses Cyclone DDS for /arm_controller actions.
+# - /joint_states has only joint1..joint6.
+# - scp/SFTP is unavailable; use ssh 'cat >' for file transfer.
